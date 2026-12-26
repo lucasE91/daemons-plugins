@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dämon's Plugins for BLECHTRIBE</title>
+<meta name="description" content="Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler: Bass Follow, Envelopes, ESX Ribbon, ESX Short Delay.">
+<meta property="og:title" content="Dämon's Plugins for BLECHTRIBE">
+<meta property="og:description" content="Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler.">
+<meta property="og:image" content="assets/og.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --card:#1c1a1bcc; --card-hi:#262224cc; --line:#3a2a2c;
+  --text:#ececec; --muted:#a59a9b; --red:#d6262f; --red-hi:#ff5a52; --green:#4caf50; --amber:#ffb74d;
+  --mono:"IBM Plex Mono",ui-monospace,monospace; --sans:"IBM Plex Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:4px;align-items:center;padding:10px 16px;background:#0a0a0be6;border-bottom:1px solid var(--line);backdrop-filter:blur(6px);overflow-x:auto}
+nav .brand{font:600 15px var(--mono);color:var(--red-hi);margin-right:auto;white-space:nowrap;text-decoration:none}
+nav a.tab{font:500 13px var(--mono);color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:6px;white-space:nowrap}
+nav a.tab.bug{color:#fff;background:#4a0b0f;border:1px solid var(--red)}
+nav a.tab:hover{color:var(--text);background:var(--card-hi)}
+nav button{font:600 12px var(--mono);background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:5px 8px;cursor:pointer;margin-left:6px}
+nav button[aria-pressed="true"]{color:var(--text);border-color:var(--red)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
+.banner{width:100%;display:block;image-rendering:pixelated;border:1px solid var(--line);border-radius:8px}
+.lead{text-align:center;font:600 20px var(--sans);margin:22px 0 4px}
+.sub{text-align:center;color:var(--muted);margin:0 0 20px}
+.main-proj{display:flex;align-items:center;gap:14px;background:#0f1a1d;border:2px solid #9ec3d1;border-radius:10px;padding:14px 18px;margin:0 0 22px;text-decoration:none;color:var(--text)}
+.main-proj:hover{background:#15262b}
+.main-proj .k{font:600 12px var(--mono);color:#9ec3d1;text-transform:uppercase;letter-spacing:.08em}
+.main-proj .t{font:600 18px var(--mono);color:#fff}
+.main-proj .d{font-size:14px;color:#c6d7dd}
+.main-proj .arr{margin-left:auto;font:600 26px var(--mono);color:#9ec3d1}
+.bugbox{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--card);border:2px solid var(--red);border-radius:10px;padding:16px 18px;margin-top:32px}
+.bugbox p{margin:0;flex:1 1 260px;font-size:14.5px}
+.bugbtn{font:600 14px var(--mono);text-decoration:none;color:#fff;background:var(--red);padding:12px 18px;border-radius:8px;white-space:nowrap}
+.bugbtn:hover{background:var(--red-hi)}
+.badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:24px}
+.badge{font:600 13px var(--mono);text-decoration:none;padding:10px 16px;border-radius:6px;letter-spacing:.04em;text-transform:uppercase}
+.badge.stable{background:#1f4d22;color:#d7f5d8;border:1px solid #2e7d32}
+.badge.preview{background:#4a0b0f;color:#ffd9d6;border:1px solid var(--red)}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:16px 18px;margin:0 0 32px}
+.note h3{margin:0 0 8px;font:600 15px var(--mono);color:var(--amber)}
+.note p{margin:6px 0}
+h2{font:600 22px var(--mono);margin:40px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h2 .tag{font:600 11px var(--mono);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}
+.tag.stable{background:#1f4d22;color:#d7f5d8}
+.tag.preview{background:#4a0b0f;color:#ffd9d6}
+.section-sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:background .15s}
+.card:hover{background:var(--card-hi)}
+.card h3{margin:0;font:600 17px var(--mono)}
+.card h3 small{color:var(--muted);font-weight:400;font-size:13px}
+.card p{margin:0;font-size:14.5px}
+.menu{font:500 12px var(--mono);color:var(--muted)}
+.menu code{color:var(--text);background:#00000066;padding:1px 5px;border-radius:3px}
+.dl{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;padding-top:6px}
+.dl a{font:600 12px var(--mono);text-decoration:none;color:var(--text);border:1px solid var(--line);padding:6px 10px;border-radius:6px}
+.dl a.main{background:var(--red);border-color:var(--red);color:#fff}
+.dl a:hover{border-color:var(--red-hi)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.steps ol{margin:6px 0 10px;padding-left:22px}
+.steps code,.tips code{font:13px var(--mono);background:#00000066;padding:1px 5px;border-radius:3px}
+.tips{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.tips li{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14.5px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:6;font:600 14px var(--mono);text-decoration:none;color:#fff;background:var(--red);padding:12px 16px;border-radius:999px;box-shadow:0 4px 18px #000a;border:1px solid var(--red-hi)}
+.fab:hover{background:var(--red-hi)}
+dialog{background:#141213;color:var(--text);border:2px solid var(--red);border-radius:12px;padding:20px;width:min(520px,94vw);box-shadow:0 10px 40px #000c}
+dialog::backdrop{background:#000b}
+dialog h3{margin:0 0 6px;font:600 18px var(--mono)}
+dialog p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.choice{display:grid;gap:10px}
+.choice button,.choice a{display:block;text-align:left;font:600 15px var(--mono);color:var(--text);background:var(--card-hi);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer;text-decoration:none}
+.choice button:hover,.choice a:hover{border-color:var(--red-hi)}
+.choice small{display:block;font:400 13px var(--sans);color:var(--muted);margin-top:3px}
+form.bug{display:grid;gap:10px}
+form.bug label{font:500 13px var(--mono);color:var(--muted);display:grid;gap:4px}
+form.bug input[type=file]{padding:8px;font-size:14px}
+form.bug input,form.bug select,form.bug textarea{font:15px var(--sans);color:var(--text);background:#0a0a0b;border:1px solid var(--line);border-radius:6px;padding:9px 10px;width:100%}
+form.bug textarea{min-height:120px;resize:vertical}
+form.bug .hp{position:absolute;left:-9999px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.row button{font:600 14px var(--mono);border-radius:8px;padding:10px 16px;cursor:pointer;border:1px solid var(--line);background:none;color:var(--muted)}
+.row button.send{background:var(--red);border-color:var(--red);color:#fff}
+.msg{font-size:14px;margin:0}
+footer{color:var(--muted);font-size:13px;text-align:center;margin-top:48px;border-top:1px solid var(--line);padding-top:20px}
+a{color:var(--red-hi)}
+[hidden]{display:none!important}
+[data-l="de"]{display:none}
+html[lang="de"] [data-l="en"]{display:none}
+html[lang="de"] [data-l="de"]{display:revert}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<nav>
+  <a class="brand" href="#top">Dämon's Plugins</a>
+  <a class="tab" href="#stable"><span data-l="en">Stable 1.4.x</span><span data-l="de">Stable 1.4.x</span></a>
+  <a class="tab" href="#preview"><span data-l="en">Preview 1.5</span><span data-l="de">Preview 1.5</span></a>
+  <a class="tab" href="#install">Install</a>
+  <a class="tab bug" href="#bug"><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></a>
+  <button type="button" id="l-en" aria-pressed="true">EN</button><button type="button" id="l-de" aria-pressed="false">DE</button>
+</nav>
+<main id="top">
+  <img class="banner" src="assets/banner-dark.svg" alt="Dämon's Plugins for BLECHTRIBE on the red Electribe">
+  <p class="lead"><span data-l="en">Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler.</span><span data-l="de">Plugins und Effekte für BLECHTRIBE auf dem roten Electribe 2 Sampler.</span></p>
+  <p class="sub"><span data-l="en">By Dämon (lucasE91). The heart of it is Envelopes: amp envelope, filter, modulation, right on the display. Plus dynamic basslines that react to the kick, as well as an ESX style touchpad.</span><span data-l="de">Von Dämon (lucasE91). Herzstück ist Envelopes: Hüllkurve, Filter, Modulation direkt auf dem Display. Dazu dynamische Basslines, die auf die Kick reagieren, sowie ein Touchpad im ESX-Stil.</span></p>
+  <a class="main-proj" href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">
+    <div>
+      <div class="k"><span data-l="en">Main project</span><span data-l="de">Hauptprojekt</span></div>
+      <div class="t">BLECHTRIBE by Kuhler Buhler</div>
+      <div class="d"><span data-l="en">These plugins are a small side branch of BLECHTRIBE, the free firmware for the Electribe 2. Get the firmware, the GELUMPE app and everything else there. Without BLECHTRIBE these plugins do nothing.</span><span data-l="de">Diese Plugins sind nur ein kleiner Nebenast von BLECHTRIBE, der kostenlosen Firmware für die Electribe 2. Dort bekommst du die Firmware, die GELUMPE-App und alles andere. Ohne BLECHTRIBE tun diese Plugins nichts.</span></div>
+    </div>
+    <div class="arr">→</div>
+  </a>
+  <div class="badges">
+    <a class="badge stable" href="#stable">Stable · BLECHTRIBE 1.4.x</a>
+    <a class="badge preview" href="#preview"><span data-l="en">Preview · 1.5 beta</span><span data-l="de">Preview · 1.5 Beta</span></a>
+  </div>
+
+  <div class="note">
+    <h3><span data-l="en">Which version should I use?</span><span data-l="de">Welche Version nehme ich?</span></h3>
+    <p data-l="en">The <b>stable plugins</b> were written and tested on <b>BLECHTRIBE 1.4.10</b> (plugin API 25). BLECHTRIBE 1.4.11 has the same plugin API, so they run there too. If you are on a normal release, take these.</p>
+    <p data-l="de">Die <b>stabilen Plugins</b> sind auf <b>BLECHTRIBE 1.4.10</b> geschrieben und getestet (Plugin-API 25). BLECHTRIBE 1.4.11 hat dieselbe Plugin-API, dort laufen sie also auch. Wenn du eine normale Version nutzt, nimm diese.</p>
+    <p data-l="en">The <b>1.5 previews</b> need the <b>BLECHTRIBE 1.5 public beta</b>. They use new firmware features (cut groups, audio analysis, touchpad modes). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.</p>
+    <p data-l="de">Die <b>1.5-Previews</b> brauchen die <b>öffentliche Beta von BLECHTRIBE 1.5</b>. Sie nutzen neue Funktionen der Firmware (Cut Groups, Audio-Analyse, Touchpad-Modi). Die Beta-Firmware und diese Plugins ändern sich noch: Rechne mit Fehlern, und mit der nächsten Beta kann etwas kaputtgehen. Speichere deine Patterns mit WRITE und sichere deine SD-Karte, bevor du sie ausprobierst.</p>
+  </div>
+
+  <h2 id="stable"><span data-l="en">Stable plugins</span><span data-l="de">Stabile Plugins</span> <span class="tag stable">BLECHTRIBE 1.4.x</span></h2>
+  <p class="section-sub"><span data-l="en">Tested on 1.4.10, runs on 1.4.11.</span><span data-l="de">Getestet auf 1.4.10, laufen auf 1.4.11.</span></p>
+  <div class="grid">
+    <article class="card">
+      <h3>Envelopes Legacy <small>2.0</small></h3>
+      <p data-l="en">Draws the amp envelope, the filter curve or the modulation of the selected part while you turn the knob. With times in ms and frequencies in Hz.</p>
+      <p data-l="de">Zeichnet die Amp-Hüllkurve, die Filterkurve oder die Modulation des gewählten Parts, während du am Regler drehst. Mit Zeiten in ms und Frequenzen in Hz.</p>
+      <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.4.x/Envelopes_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/envelopes_legacy.js">.js</a></div>
+    </article>
+    <article class="card">
+      <h3>Bass Follow Legacy <small>2.0</small></h3>
+      <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. Muting the kick also mutes the bass, hold SHIFT to mute the kick only. Setup: hold SHIFT and press MFX HOLD.</p>
+      <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Mutest du die Kick, wird auch der Bass stumm, mit gehaltenem SHIFT nur die Kick. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
+      <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.4.x/Bass_Follow_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/bass_follow_legacy.js">.js</a></div>
+    </article>
+  </div>
+
+  <h2 id="preview"><span data-l="en">Preview plugins</span><span data-l="de">Preview-Plugins</span> <span class="tag preview"><span data-l="en">1.5 beta · may be buggy</span><span data-l="de">1.5 Beta · kann Fehler haben</span></span></h2>
+  <p class="section-sub"><span data-l="en">Need the BLECHTRIBE 1.5 public beta.</span><span data-l="de">Brauchen die öffentliche Beta von BLECHTRIBE 1.5.</span></p>
+  <div class="grid">
+    <article class="card">
+      <h3>Envelopes <small>3.0</small></h3>
+      <p data-l="en">Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends.</p>
+      <p data-l="de">Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet.</p>
+      <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.5-preview/Envelopes.blech">.blech</a><a data-src="plugins/1.5-preview/envelopes.js">.js</a></div>
+    </article>
+    <article class="card">
+      <h3>Bass Follow <small>2.0</small></h3>
+      <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. Muting the kick also mutes the bass, hold SHIFT to mute the kick only.</p>
+      <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Mutest du die Kick, wird auch der Bass stumm, mit gehaltenem SHIFT nur die Kick.</p>
+      <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.5-preview/Bass_Follow.blech">.blech</a><a data-src="plugins/1.5-preview/bass_follow.js">.js</a></div>
+    </article>
+    <article class="card">
+      <h3>ESX Ribbon <small>1.1</small></h3>
+      <p data-l="en">Turns the touchpad into the ESX ribbon: bottom third plays 1/4, middle 1/8, top third 1/16, always on the grid. Needs pads in TRIGGER mode, GATE ARP on, the sequencer running and the part on MONO 2.</p>
+      <p data-l="de">Macht das Touchpad zum Ribbon der ESX: das untere Drittel spielt Viertel, die Mitte Achtel, das obere Drittel Sechzehntel, immer auf dem Raster. Pads auf TRIGGER, GATE ARP an, Sequencer läuft, Part auf MONO 2.</p>
+      <div class="menu">BLECH: <code>RIBBON 1=ESX</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.5-preview/ESX_Ribbon.blech">.blech</a><a data-src="plugins/1.5-preview/esx_ribbon.js">.js</a></div>
+    </article>
+  </div>
+
+  <h2><span data-l="en">Preview effects</span><span data-l="de">Preview-Effekte</span> <span class="tag preview">MFX · 1.5 beta</span></h2>
+  <p class="section-sub"><span data-l="en">Built with the GELUMPE app 1.5 beta.</span><span data-l="de">Gebaut mit der GELUMPE-App 1.5 Beta.</span></p>
+  <div class="grid">
+    <article class="card">
+      <h3>ESX Short Dly</h3>
+      <p data-l="en">Short cross delay like the Electribe ESX, not synced to tempo. X: time (left doubling, right longer echo). Y: depth.</p>
+      <p data-l="de">Kurzes Kreuz-Delay wie bei der Electribe ESX, nicht im Tempo. X: Zeit (links Doppelung, rechts längeres Echo). Y: Tiefe.</p>
+      <div class="dl"><a class="main" data-file="effects/1.5-preview/ESX-Short-Dly.e2fx">.e2fx</a></div>
+    </article>
+    <article class="card">
+      <h3>Beat Gate 1–4</h3>
+      <p data-l="en">Quarter note gate like a DJ fader chop: hold the touchpad for one short hit on every beat. The four versions put the hit at different spots in the beat.</p>
+      <p data-l="de">Viertel-Gate wie ein Fader-Chop am DJ-Mixer: Touchpad halten, ein kurzer Schlag auf jedem Beat. Die vier Versionen setzen den Schlag an verschiedene Stellen im Beat.</p>
+      <div class="dl"><a class="main" data-file="effects/1.5-preview/Beat-Gate-1.e2fx">1</a><a data-file="effects/1.5-preview/Beat-Gate-2.e2fx">2</a><a data-file="effects/1.5-preview/Beat-Gate-3.e2fx">3</a><a data-file="effects/1.5-preview/Beat-Gate-4.e2fx">4</a></div>
+    </article>
+  </div>
+
+  <h2 id="install">Install</h2>
+  <div class="steps">
+    <div data-l="en">
+      <b>Plugins</b>
+      <ol>
+        <li>Copy the <code>.blech</code> file to your SD card into <code>KORG/blechtribe/Plugin/</code> (singular, create the folder if it is missing).</li>
+        <li>On the Electribe open BLECH &gt; PLUGINS.</li>
+        <li>Switch it on and off in the BLECH menu.</li>
+      </ol>
+      <p>You can also open the <code>.js</code> file in Kuhler's GELUMPE app (Plugins) and build it yourself. Use the app that matches your firmware: the 1.4.x app for the stable plugins, the 1.5 beta app for the previews.</p>
+      <b>Effects</b>
+      <p>Open the <code>.e2fx</code> file in the GELUMPE app in the effect editor (Baukasten) and write it into your effect collection.</p>
+    </div>
+    <div data-l="de">
+      <b>Plugins</b>
+      <ol>
+        <li>Kopiere die <code>.blech</code>-Datei auf deine SD-Karte nach <code>KORG/blechtribe/Plugin/</code> (Einzahl, leg den Ordner an, falls er fehlt).</li>
+        <li>Öffne an der Electribe BLECH &gt; PLUGINS.</li>
+        <li>Schalte es im BLECH-Menü an und aus.</li>
+      </ol>
+      <p>Du kannst die <code>.js</code>-Datei auch in Kuhlers GELUMPE-App (Plugins) öffnen und selbst bauen. Nimm die App, die zu deiner Firmware passt: die 1.4.x-App für die stabilen Plugins, die 1.5-Beta-App für die Previews.</p>
+      <b>Effekte</b>
+      <p>Öffne die <code>.e2fx</code>-Datei in der GELUMPE-App im Baukasten und schreib sie in deine Effektsammlung.</p>
+    </div>
+  </div>
+
+  <h2><span data-l="en">Good to know</span><span data-l="de">Gut zu wissen</span></h2>
+  <ul class="tips">
+    <li data-l="en"><b>Switch Bass Follow off before WRITE</b> (BASS FOLLOW ON = 0). Otherwise the moved bass notes and ghost notes get saved into your pattern.</li>
+    <li data-l="de"><b>Bass Follow vor WRITE ausschalten</b> (BASS FOLLOW ON = 0). Sonst landen die verschobenen Bassnoten und Ghost Notes in deinem Pattern.</li>
+    <li data-l="en">Never run a Legacy plugin together with its 1.5 version.</li>
+    <li data-l="de">Lass nie ein Legacy-Plugin zusammen mit seiner 1.5-Version laufen.</li>
+    <li data-l="en">Bass Follow Legacy keeps its cut groups for the last 6 patterns.</li>
+    <li data-l="de">Bass Follow Legacy merkt sich seine Cut Groups für die letzten 6 Patterns.</li>
+    <li data-l="en">Envelopes only reads, it never changes your patterns.</li>
+    <li data-l="de">Envelopes liest nur und ändert nie deine Patterns.</li>
+    <li data-l="en">Found a bug? <a class="issues" href="#">Open an issue</a> with your BLECHTRIBE version (BLECH &gt; VERSION), the plugin version and what you did.</li>
+    <li data-l="de">Einen Fehler gefunden? <a class="issues" href="#">Melde ihn</a> mit deiner BLECHTRIBE-Version (BLECH &gt; VERSION), der Plugin-Version und dem, was du gemacht hast.</li>
+  </ul>
+
+  <div class="bugbox" id="bug">
+    <p><span data-l="en"><b>Something does not work?</b> Tell me your BLECHTRIBE version (BLECH &gt; VERSION), the plugin version and what you did. A short video of the display helps a lot.</span><span data-l="de"><b>Etwas funktioniert nicht?</b> Schreib mir deine BLECHTRIBE-Version (BLECH &gt; VERSION), die Plugin-Version und was du gemacht hast. Ein kurzes Video vom Display hilft sehr.</span></p>
+    <a class="bugbtn" href="#bug"><span data-l="en">🐞 Report a bug</span><span data-l="de">🐞 Fehler melden</span></a>
+  </div>
+
+  <footer>
+    <p data-l="en">Thanks to Kuhler Buhler (Pascal Fritzsche) for <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE and the GELUMPE app</a>. This is an independent project, not part of BLECHTRIBE. Electribe is a trademark of KORG.</p>
+    <p data-l="en">Code, plugins and effects: <a class="lic" href="#">MIT License</a>. The name “Dämon” and the logo are not included and may not be reused.</p>
+    <p data-l="de">Danke an Kuhler Buhler (Pascal Fritzsche) für <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE und die GELUMPE-App</a>. Dies ist ein unabhängiges Projekt und kein Teil von BLECHTRIBE. Electribe ist eine Marke von KORG.</p>
+    <p data-l="de">Code, Plugins und Effekte: <a class="lic" href="#">MIT-Lizenz</a>. Der Name „Dämon“ und das Logo sind ausgenommen und dürfen nicht weiterverwendet werden.</p>
+  </footer>
+</main>
+<a class="fab" href="#bug"><span data-l="en">🐞 Report a bug</span><span data-l="de">🐞 Fehler melden</span></a>
+<dialog id="bugdlg">
+  <div id="bugchoice">
+    <h3><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></h3>
+    <p><span data-l="en">How do you want to report it?</span><span data-l="de">Wie möchtest du ihn melden?</span></p>
+    <div class="choice">
+      <button type="button" id="toform"><span data-l="en">📝 Short form</span><span data-l="de">📝 Kurzes Formular</span><small><span data-l="en">No account needed. Goes straight to me.</span><span data-l="de">Ohne Konto. Landet direkt bei mir.</span></small></button>
+      <a class="newbug" href="#" target="_blank" rel="noopener"><span data-l="en">🐙 On GitHub</span><span data-l="de">🐙 Auf GitHub</span><small><span data-l="en">With a GitHub account. Others can see it and add to it.</span><span data-l="de">Mit GitHub-Konto. Andere sehen die Meldung und können ergänzen.</span></small></a>
+    </div>
+    <div class="row"><button type="button" class="close"><span data-l="en">Cancel</span><span data-l="de">Abbrechen</span></button></div>
+  </div>
+  <form class="bug" id="bugform" hidden>
+    <h3><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></h3>
+    <label><span><span data-l="en">Plugin or effect</span><span data-l="de">Plugin oder Effekt</span></span>
+      <select name="plugin">
+        <option>Envelopes 3.0</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.0</option><option>Bass Follow Legacy 2.0</option><option>ESX Ribbon 1.1</option><option>ESX Short Dly</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
+      </select></label>
+    <label><span><span data-l="en">BLECHTRIBE version (BLECH &gt; VERSION)</span><span data-l="de">BLECHTRIBE-Version (BLECH &gt; VERSION)</span></span><input name="version" maxlength="40" placeholder="1.4.11 / 1.5 BETA"></label>
+    <label><span><span data-l="en">What happened? What did you do before?</span><span data-l="de">Was ist passiert? Was hast du vorher gemacht?</span></span><textarea name="what" maxlength="2000" required></textarea></label>
+    <label><span><span data-l="en">Contact for questions (optional: Discord, Instagram, mail)</span><span data-l="de">Kontakt für Rückfragen (optional: Discord, Instagram, Mail)</span></span><input name="contact" maxlength="120"></label>
+    <label><span><span data-l="en">Photos or short videos (optional, up to 3, max 20 MB each, about 20–30 s of phone video)</span><span data-l="de">Fotos oder kurze Videos (optional, bis zu 3, je höchstens 20 MB, etwa 20–30 s Handyvideo)</span></span><input type="file" name="att" accept="image/*,video/*" multiple></label>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="msg" id="bugmsg"></p>
+    <div class="row"><button type="button" class="close"><span data-l="en">Cancel</span><span data-l="de">Abbrechen</span></button><button type="submit" class="send"><span data-l="en">Send</span><span data-l="de">Senden</span></button></div>
+  </form>
+</dialog>
+<script>
+// Repository: change here if the repo gets another name.
+const REPO = "lucasE91/daemons-plugins", BRANCH = "main";
+document.querySelectorAll("[data-file]").forEach(a => { a.href = `https://github.com/${REPO}/raw/${BRANCH}/${a.dataset.file}`; });
+document.querySelectorAll("[data-src]").forEach(a => { a.href = `https://github.com/${REPO}/blob/${BRANCH}/${a.dataset.src}`; });
+document.querySelectorAll("a.newbug").forEach(a => { a.href = `https://github.com/${REPO}/issues/new?template=bug.md`; });
+document.querySelectorAll("a.lic").forEach(a => { a.href = `https://github.com/${REPO}/blob/${BRANCH}/LICENSE`; });
+document.querySelectorAll("a.issues").forEach(a => { a.href = `https://github.com/${REPO}/issues`; });
+
+// Fehler melden: Auswahl Formular oder GitHub
+// Adresse deines Cloudflare Workers (siehe bug-form/ANLEITUNG.md). Leer = nur GitHub.
+const BUG_ENDPOINT = "https://daemon-bugs.lucas-schaefer01.workers.dev";
+const dlg = document.getElementById("bugdlg"), choice = document.getElementById("bugchoice"), form = document.getElementById("bugform"), msg = document.getElementById("bugmsg");
+const T = (en, de) => document.documentElement.lang === "de" ? de : en;
+const GH_NEW = `https://github.com/${REPO}/issues/new?template=bug.md`;
+document.querySelectorAll("a.fab, .bugbtn, nav a.tab.bug").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  if (!BUG_ENDPOINT) { window.open(GH_NEW, "_blank", "noopener"); return; }   // ohne Formular: direkt zu GitHub
+  choice.hidden = false; form.hidden = true; msg.textContent = ""; dlg.showModal();
+}));
+document.getElementById("toform").onclick = () => { choice.hidden = true; form.hidden = false; };
+dlg.querySelectorAll(".close").forEach(b => b.onclick = () => dlg.close());
+form.onsubmit = async e => {
+  e.preventDefault();
+  const fd = new FormData(form);
+  const files = [...form.att.files];
+  fd.delete("att");
+  const MAX = 20 * 1024 * 1024;
+  if (files.length > 3) { msg.textContent = T("Please choose at most 3 files.", "Bitte höchstens 3 Dateien auswählen."); return; }
+  const bad = files.find(f => !/^(image|video)\//.test(f.type) || f.size > MAX);
+  if (bad) { msg.textContent = T(`"${bad.name}" is not a photo/video or bigger than 20 MB.`, `„${bad.name}“ ist kein Foto/Video oder größer als 20 MB.`); return; }
+  const data = Object.fromEntries(fd); data.files = files.length;
+  const send = form.querySelector(".send"); send.disabled = true;
+  msg.textContent = T("Sending…", "Wird gesendet …");
+  if (BUG_ENDPOINT === "demo") { msg.textContent = T("Preview: in the real page this goes to Telegram.", "Vorschau: Auf der echten Seite geht das jetzt an Telegram."); send.disabled = false; return; }
+  const fail = T("That did not work. Please use GitHub instead.", "Das hat nicht geklappt. Bitte nimm stattdessen GitHub.");
+  try {
+    const r = await fetch(BUG_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    if (r.status === 429) { msg.textContent = T("Please wait 30 seconds and try again.", "Bitte 30 Sekunden warten und nochmal senden."); return; }
+    if (!r.ok) { msg.textContent = fail; return; }
+    const { ticket } = await r.json();
+    let lost = 0;
+    for (let i = 0; i < files.length; i++) {
+      msg.textContent = T(`Uploading file ${i + 1} of ${files.length}…`, `Lade Datei ${i + 1} von ${files.length} hoch …`);
+      const u = new URL("file", BUG_ENDPOINT.replace(/\/?$/, "/"));
+      u.searchParams.set("ticket", ticket); u.searchParams.set("n", i + 1);
+      try { const fr = await fetch(u, { method: "POST", headers: { "Content-Type": files[i].type }, body: files[i] }); if (!fr.ok) lost++; } catch { lost++; }
+    }
+    msg.textContent = lost
+      ? T(`Report sent, but ${lost} file(s) did not make it.`, `Meldung ist angekommen, aber ${lost} Datei(en) nicht.`)
+      : T("Thanks! Your report has been sent.", "Danke! Deine Meldung ist angekommen.");
+    if (!lost) { form.reset(); setTimeout(() => dlg.close(), 1800); }
+  } catch { msg.textContent = fail; }
+  finally { send.disabled = false; }
+};
+
+// Language
+function setLang(l){
+  document.documentElement.lang = l;
+  document.getElementById("l-en").setAttribute("aria-pressed", l === "en");
+  document.getElementById("l-de").setAttribute("aria-pressed", l === "de");
+  try { localStorage.setItem("lang", l); } catch (e) {}
+}
+document.getElementById("l-en").onclick = () => setLang("en");
+document.getElementById("l-de").onclick = () => setLang("de");
+let start = "en";
+try { start = localStorage.getItem("lang") || (navigator.language || "").slice(0, 2); } catch (e) {}
+setLang(start === "de" ? "de" : "en");
+
+// Pixel smoke in the background, slowly drifting
+const cv = document.getElementById("bg"), cx = cv.getContext("2d"), CELL = 4;
+let w, h, dots = [];
+function size(){
+  w = Math.ceil(innerWidth / CELL); h = Math.ceil(innerHeight / CELL);
+  cv.width = w; cv.height = h;
+  dots = Array.from({ length: Math.round(w * h * 0.012) }, () => ({ x: Math.random() * w, y: Math.random() * h, v: 0.02 + Math.random() * 0.05, a: Math.random() }));
+}
+function draw(){
+  cx.fillStyle = "#0a0a0b"; cx.fillRect(0, 0, w, h);
+  for (const d of dots){
+    d.y -= d.v; d.x += Math.sin((d.y + d.a * 50) / 20) * 0.03;
+    if (d.y < 0){ d.y = h; d.x = Math.random() * w; }
+    const edge = Math.min(d.x, w - d.x) / (w / 2);
+    cx.globalAlpha = (0.12 + 0.5 * (1 - edge)) * (0.4 + d.a * 0.6);
+    cx.fillStyle = d.a > 0.9 ? "#ff5a52" : "#8a1a1f";
+    cx.fillRect(Math.round(d.x), Math.round(d.y), 1, 1);
+  }
+  cx.globalAlpha = 1;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) requestAnimationFrame(draw);
+}
+addEventListener("resize", size); size(); draw();
+</script>
+</body>
+</html>

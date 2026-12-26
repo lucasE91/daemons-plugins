@@ -1,0 +1,495 @@
+// BASS FOLLOW v2.0 by lucasE91
+//
+// Makes basslines play nicely with the CUT / CUT BY groups of BLECHTRIBE 1.5.
+//
+// Setup: set the kick to CUT 1 and the bass to CUT BY 1 in the Part menu. The plugin reads these values, there is nothing else to set.
+//
+// KICK FIRST: a bass note on the same step as a kick is silenced.
+//
+// FOLLOW: the bass plays 2 steps after each kick. Bass notes between kick rolls and triplets are hidden, missing ones are added.
+//
+// LINK MUTE: muting the kick also mutes its bass after its next note, so the last bass note rings out. Unmuting the kick brings the bass back. Hold SHIFT while muting or unmuting the kick to switch the kick only.
+//
+// Menu BLECH (1 = on, 0 = off):
+//
+// BASS FOLLOW ON: the whole plugin. Off restores all bass notes. Turn it off before WRITE, or the changed bass notes are saved.
+//
+// KICK MUTES BASS: link mute as above. Off: kick and bass mute on their own.
+//
+// Needs BLECHTRIBE 1.5.
+
+// ---- Entwicklernotizen (Deutsch) ----
+// BASS FOLLOW (PATTERN) – Variante, die das Bass-Pattern verändert, für BLECHTRIBE 1.5
+// Gegenstück: bass_follow_mute.js (Pattern bleibt unberührt, arbeitet mit Mute).
+// Läuft im Hintergrund. Liest CUT und CUT BY jedes Parts direkt aus dem Pattern
+// (Part-Menü der Firmware), keine eigenen Einstellungen, kein Fenster.
+//
+// Die Firmware schneidet den Bass, sobald die Kick anschlägt. Was sie nicht kann,
+// macht das Plugin am Sequencer, ohne Geisternoten:
+//   KICK ZUERST  Bassnote auf demselben Step wie eine Kick wird stumm (Velocity 1),
+//                solange die Kick dort liegt.
+//   FOLLOW       Der Bass liegt 2 Steps nach jeder Kick (nicht, wenn dort oder davor
+//                schon eine Kick liegt). Eigene Bassnoten an anderen Stellen werden so
+//                lange ausgeblendet, z. B. zwischen Triolen und Rolls. Fehlt dort eine Bassnote,
+//                setzt das Plugin selbst eine (Ton und Velocity der letzten Bassnote). Immer an.
+//   LINK MUTE    Kick muten nimmt ihre Bässe mit, nach deren nächstem Ton, so brummt
+//                der letzte Bass lang nach. Kick wieder an holt die Bässe zurück.
+//                Mit SHIFT gehalten gilt das nicht: SHIFT + Kick muten oder entmuten schaltet
+//                nur die Kick, der Bass bleibt, wie er ist.
+// Plugin aus (Menü "BASS FOLLOW ON" auf 0): alle Bassnoten kommen zurück.
+// Kompiliert mit Plugin-API 25, braucht aber BLECHTRIBE 1.5 (erst dort gibt es CUT/CUT BY).
+// Vor dem Speichern (WRITE) eines Patterns am besten das Plugin aus, sonst landen
+// ausgeblendete oder stumme Bassnoten so im Pattern.
+
+const PARTS = 16;
+const NPAT = 250;
+const GROUPS = 17;            // 0 = keine, 1..16
+const PER_FRAME = 1;          // Parts je Frame beim Lesen der Kicks
+const CHUNK = 16;             // Steps je Frame beim Abgleichen (Zeitbudget am Gerät)
+const CUT_AT = 46;            // Byte im Part-Block: CUT
+const BY_AT = 47;             // Byte im Part-Block: CUT BY
+
+const cutG = new Array(16);       // Gruppe, die der Part schneidet
+const byG = new Array(16);        // Gruppe, von der der Part geschnitten wird
+const partMask = new Array(32);   // echte Noten je Part als Bits (2 x 32 Steps)
+const groupMask = new Array(34);  // je Gruppe 0..16: an welchen Steps sie schneidet (Bits)
+const origNote = new Array(1024); // Tonhöhe versteckter eigener Noten (FOLLOW)
+const hidden = new Array(1024);   // 1 = eigene Note gerade ausgeblendet (FOLLOW), Daten in orig*
+const followMask = new Array(34); // je Gruppe: wo der Bass bei FOLLOW hingehört (Bits)
+const origVel = new Array(1024);  // Velocity eigener Noten, die für eine Kick stumm sind
+const origGate = new Array(1024); // ihr Gate, falls es 1 war (sonst 0)
+const rb = new Array(2);          // Lesepuffer CUT, CUT BY
+
+let onCut = 1;
+const prio = 1;               // Kick hat Vorrang vor Bassnoten auf demselben Step
+const follow = 1;            // FOLLOW immer an (füllt Lücken, blendet falsch liegende Bassnoten aus)
+let link = 1;                 // LINK MUTE an/aus (Menü KICK MUTES BASS)
+let menuLink = -1;
+let shiftDown = 0;            // 1 = SHIFT gerade gedrückt
+const linkPending = new Array(16);
+const linkMuted = new Array(16);
+let menuOn = -1;
+let started = 0;
+let pat = 0;
+let steps = 16;
+let phase = -1;               // -1 Rollen lesen, 0..15 Noten lesen, 16 Gruppen, 17..32 abgleichen
+let full = 1;                 // 1 = alle Parts durchgehen
+let syncS = 0;
+
+// Rollen aus dem Pattern (RAM) lesen. Gibt 1 zurück, wenn sich etwas geändert hat.
+function loadRoles() {
+  let changed = 0;
+  let p = 0;
+  while (p < PARTS) {
+    rb[0] = 0; rb[1] = 0;
+    korg.read.patternBytes(rb, -1, 2048 + 816 * p + CUT_AT);
+    let c = rb[0];
+    let b = rb[1];
+    if (c < 0) { c = 0; }
+    if (c >= GROUPS) { c = 0; }
+    if (b < 0) { b = 0; }
+    if (b >= GROUPS) { b = 0; }
+    if (c != cutG[p]) { changed = 1; }
+    if (b != byG[p]) { changed = 1; }
+    cutG[p] = c;
+    byG[p] = b;
+    p += 1;
+  }
+  let bars = korg.read.patternValue(-1, -1, 2);
+  if (bars < 1) { bars = 1; }
+  if (bars > 4) { bars = 4; }
+  if (bars * 16 != steps) { changed = 1; }
+  steps = bars * 16;
+  return changed;
+}
+
+// Echte Noten eines schneidenden Parts als Bits merken
+function readPart(p) {
+  let m0 = 0;
+  let m1 = 0;
+  if (cutG[p] > 0) {
+    let s = 0;
+    while (s < steps) {
+      if (korg.seq.getOn(p, s) == 1) {
+        if (korg.seq.getVelocity(p, s) != 1) {   // Geister und stumme Noten schneiden nicht
+          if (s < 32) { m0 = m0 | (1 << s); } else { m1 = m1 | (1 << (s - 32)); }
+        }
+      }
+      s += 1;
+    }
+  }
+  partMask[p * 2] = m0;
+  partMask[p * 2 + 1] = m1;
+  return 0;
+}
+
+// Für jede Gruppe: an welchen Steps schneidet sie (nur nicht gemutete Parts)
+function buildGroups() {
+  let g = 0;
+  while (g < 2 * GROUPS) { groupMask[g] = 0; g += 1; }
+  let p = 0;
+  while (p < PARTS) {
+    let c = cutG[p];
+    if (c > 0) {
+      if (korg.parts[p].muted == 0) {
+        groupMask[c * 2] = groupMask[c * 2] | partMask[p * 2];
+        groupMask[c * 2 + 1] = groupMask[c * 2 + 1] | partMask[p * 2 + 1];
+      }
+    }
+    p += 1;
+  }
+  // FOLLOW: Bass 2 Steps nach jeder Kick, wenn auf den beiden Steps danach keine Kick liegt.
+  // Mit Bit-Rechnung statt Schleife über alle Steps (Zeitbudget am Gerät):
+  //   F = K um 2 gedreht UND NICHT K um 1 gedreht UND NICHT K
+  g = 1;
+  while (g < GROUPS) {
+    followMask[g * 2] = 0;
+    followMask[g * 2 + 1] = 0;
+    if (follow == 1) {
+      let k0 = groupMask[g * 2];
+      let k1 = groupMask[g * 2 + 1];
+      if ((k0 | k1) != 0) {
+        rLo = k0; rHi = k1;
+        rot1();
+        let a0 = rLo; let a1 = rHi;          // K um 1
+        rot1();                              // K um 2
+        followMask[g * 2] = rLo & ~a0 & ~k0;
+        followMask[g * 2 + 1] = rHi & ~a1 & ~k1;
+      }
+    }
+    g += 1;
+  }
+  return 0;
+}
+
+// Maske (rLo = Steps 0..31, rHi = 32..63) um einen Step weiterdrehen, mit Umlauf bei der Patternlänge
+let rLo = 0;
+let rHi = 0;
+function rot1() {
+  if (steps <= 32) {
+    let m = -1;
+    if (steps < 32) { m = (1 << steps) - 1; }
+    rLo = ((rLo << 1) | ((rLo >> (steps - 1)) & 1)) & m;
+    rHi = 0;
+    return 0;
+  }
+  let lh = steps - 32;
+  let mh = -1;
+  if (lh < 32) { mh = (1 << lh) - 1; }
+  let cLo = (rLo >> 31) & 1;
+  let cHi = (rHi >> (lh - 1)) & 1;
+  rLo = (rLo << 1) | cHi;
+  rHi = ((rHi << 1) | cLo) & mh;
+  return 0;
+}
+
+// Letzte echte Note des Parts im Pattern (von hinten); 48 wenn keine
+function lastNote(p) {
+  let t = steps - 1;
+  while (t >= 0) {
+    if (korg.seq.getOn(p, t) == 1) {
+      if (korg.seq.getVelocity(p, t) != 1) {
+        let nt = korg.seq.getNote(p, t, 0);
+        if (nt >= 0) { return nt; }
+      }
+    }
+    t -= 1;
+  }
+  return 48;
+}
+
+// Geschnittenen Part abgleichen, Steps s0..s1-1 (in Stücken, damit ein Frame im Zeitbudget bleibt).
+// Was auf einem Step liegen kann:
+//   Geisternote      Velocity 1, Gate 1          (vom Plugin, schneidet den Bass an der Kick)
+//   stumme Note      Velocity 1, anderes Gate     (eigene Note auf einem Kick-Step, KICK FIRST)
+//   Folge-Note       Gate 95 oder 126             (vom Plugin, FOLLOW: Bass 2 Steps nach der Kick)
+//   versteckte Note  Step aus, hidden = 1         (eigene Note, die bei FOLLOW gerade nicht passt)
+//   eigene Note      alles andere
+let syncNote = -1;             // Tonhöhe, Velocity und Gate der letzten eigenen Note
+let syncVel = 100;
+let syncGate = 96;
+function isFollowGate(gt) {
+  if (gt == 95) { return 1; }
+  if (gt == 126) { return 1; }
+  return 0;
+}
+
+function restoreOwn(p, s, i) {
+  let v = origVel[i];
+  if (v < 2) { v = 100; }
+  let nt = origNote[i];
+  if (hidden[i] == 0) { nt = korg.seq.getNote(p, s, 0); }
+  korg.seq.setStep(p, s, nt, v);
+  if (origGate[i] > 0) { korg.seq.setGate(p, s, origGate[i]); }
+  origVel[i] = 0;
+  origGate[i] = 0;
+  hidden[i] = 0;
+  return 0;
+}
+
+function syncPart(p, s0, s1) {
+  let g = byG[p];
+  if (onCut == 0) { g = 0; }
+  if (g >= GROUPS) { g = 0; }
+  let fm = 0;                  // FOLLOW aktiv für diesen Part (nur wenn die Gruppe Kicks hat)
+  if (g > 0) {
+    if (follow == 1) {
+      if (groupMask[g * 2] != 0) { fm = 1; }
+      if (groupMask[g * 2 + 1] != 0) { fm = 1; }
+    }
+  }
+  if (s0 == 0) {
+    syncNote = -1;
+    syncVel = 100;
+    syncGate = 96;
+  }
+  let s = s0;
+  while (s < s1) {
+    let i = p * 64 + s;
+    let want = 0;
+    let fol = 1;               // ohne FOLLOW darf jede eigene Note spielen
+    if (g > 0) {
+      if (s < steps) {
+        want = (groupMask[g * 2 + (s >> 5)] >> (s & 31)) & 1;
+        if (fm == 1) { fol = (followMask[g * 2 + (s >> 5)] >> (s & 31)) & 1; }
+      }
+    }
+    if (korg.seq.getOn(p, s) == 1) {
+      let vel = korg.seq.getVelocity(p, s);
+      let gt = korg.seq.getGate(p, s);
+      let nt = korg.seq.getNote(p, s, 0);
+      if (vel == 1) {
+        if (gt == 1) {
+          // Geisternote (von Hand oder vom alten Cut-Groups-Plugin): nicht anfassen
+        } else {
+          // stumme eigene Note
+          if (nt >= 0) { syncNote = nt; }
+          let back = 0;
+          if (want == 0) { back = 1; }
+          if (prio == 0) { back = 1; }
+          if (back == 1) {
+            if (fol == 1) { restoreOwn(p, s, i); }
+            else {
+              // passt bei FOLLOW nicht: ausblenden statt stumm
+              origNote[i] = nt;
+              hidden[i] = 1;
+              korg.seq.setStep(p, s, -1, 0);
+            }
+          }
+        }
+      } else {
+        if (isFollowGate(gt) == 1) {
+          // Folge-Note vom Plugin
+          if (want == 1) { korg.seq.setStep(p, s, -1, 0); }
+          else { if (fm == 0) { korg.seq.setStep(p, s, -1, 0); } else { if (fol == 0) { korg.seq.setStep(p, s, -1, 0); } } }
+        } else {
+          // eigene Note
+          if (nt >= 0) { syncNote = nt; }
+          syncVel = vel;
+          syncGate = gt;
+          let win = 0;
+          if (want == 1) {
+            // Vorrang: die niedrigere CUT-Gruppe gewinnt (Kicks CUT 1 schlagen Bässe CUT 2)
+            if (prio == 1) {
+              if (cutG[p] == 0) { win = 1; }
+              if (g < cutG[p]) { win = 1; }
+            }
+          }
+          if (win == 1) {
+            origVel[i] = vel;
+            origGate[i] = 0;
+            if (gt == 1) {
+              origGate[i] = 1;
+              korg.seq.setGate(p, s, 2);  // sonst sähe sie aus wie eine Geisternote
+            }
+            korg.seq.setStep(p, s, nt, 1);
+          } else {
+            if (want == 0) {
+              if (fol == 0) {
+                // FOLLOW: eigene Note liegt nicht 2 Steps nach einer Kick -> ausblenden, merken
+                origVel[i] = vel;
+                origGate[i] = gt;
+                origNote[i] = nt;
+                hidden[i] = 1;
+                korg.seq.setStep(p, s, -1, 0);
+              }
+            }
+          }
+        }
+      }
+    } else {
+      // Step ist aus
+      if (hidden[i] == 1) {
+        if (origVel[i] > 1) { syncNote = origNote[i]; syncVel = origVel[i]; syncGate = origGate[i]; }
+      }
+      if (want == 1) {
+        // Kick-Step: hier schneidet die Firmware, keine Geisternote mehr nötig
+      } else {
+        if (hidden[i] == 1) {
+          if (fol == 1) { restoreOwn(p, s, i); }
+        } else {
+          if (fm == 1) {
+            if (fol == 1) {
+              // FOLLOW: hier gehört ein Bass hin -> Folge-Note mit Ton und Velocity der letzten eigenen Note
+              if (syncNote < 0) { syncNote = lastNote(p); }
+              korg.seq.setStep(p, s, syncNote, syncVel);
+              if (syncGate > 96) { korg.seq.setGate(p, s, 126); } else { korg.seq.setGate(p, s, 95); }
+            }
+          }
+        }
+      }
+    }
+    s += 1;
+  }
+  return 0;
+}
+
+korg.onEvent("ready", () => {
+  korg.display.popups = 0;     // beim Setzen von Werten kein Wertefenster der Firmware
+  let p = 0;
+  while (p < PARTS) { cutG[p] = 0; byG[p] = 0; p += 1; }
+  onCut = korg.store.get(15, 1) & 1;
+  link = korg.store.get(14, 1) & 1;
+  menuOn = korg.menu.add("BASS FOLLOW ON", 0, 1, onCut);
+  menuLink = korg.menu.add("KICK MUTES BASS", 0, 1, link);
+  started = 1;
+});
+
+korg.onEvent("menu", (id, value) => {
+  if (id == menuOn) { onCut = value; }
+  if (id == menuLink) {
+    link = value;
+    if (link == 0) {
+      // Verknüpfung aus: mitgenommene Bässe zurückgeben, wartende vergessen
+      let q = 0;
+      while (q < PARTS) {
+        linkPending[q] = 0;
+        if (linkMuted[q] == 1) { korg.mute(q, 0); linkMuted[q] = 0; }
+        q += 1;
+      }
+    }
+  }
+  korg.store.set(15, onCut);
+  korg.store.set(14, link);
+  korg.store.save();
+  phase = -1;
+  full = 1;
+  syncS = 0;
+});
+// SHIFT merken: SHIFT + Mute der Kick schaltet nur die Kick, ohne die Bässe mitzunehmen
+korg.onEvent("buttonPress", (key) => {
+  if (key == korg.key.SHIFT) { shiftDown = 1; }
+});
+korg.onEvent("buttonRelease", (key) => {
+  if (key == korg.key.SHIFT) { shiftDown = 0; }
+});
+
+korg.onEvent("mute", (part, muted) => {
+  // gemuteter Schneider schneidet nicht mehr: sofort Gruppen neu, dann abgleichen
+  phase = 16;
+  syncS = 0;
+  // LINK MUTE: Kick (CUT) gemutet -> ihre Bässe (CUT BY) verstummen nach ihrem nächsten eigenen Ton,
+  // der dann lang nachbrummt. Kick wieder an -> diese Bässe wieder an. Bass muten ändert an der Kick nichts.
+  if (link == 1) {
+    if (cutG[part] > 0) {
+      let q = 0;
+      while (q < PARTS) {
+        let dir = 0;               // nur von der Kick zum Bass, nicht zurück:
+        if (cutG[q] == 0) { dir = 1; }   // schneiden sich beide, nimmt die niedrigere CUT-Gruppe mit
+        if (cutG[part] < cutG[q]) { dir = 1; }
+        if (q == part) { dir = 0; }
+        if (dir == 1) {
+          if (byG[q] == cutG[part]) {
+            if (shiftDown == 1) {
+              // SHIFT gehalten: nur die Kick, der Bass bleibt, wie er gerade ist
+              linkPending[q] = 0;
+              linkMuted[q] = 0;
+            } else {
+              if (muted == 1) {
+                if (korg.parts[q].muted == 0) { linkPending[q] = 1; }
+              } else {
+                linkPending[q] = 0;
+                if (linkMuted[q] == 1) { korg.mute(q, 0); linkMuted[q] = 0; }
+              }
+            }
+          }
+        }
+        q += 1;
+      }
+    }
+  }
+});
+
+// LINK MUTE: nach jedem Step prüfen, ob ein wartender Bass gerade einen eigenen Ton gespielt hat
+korg.onEvent("step", (st) => {
+  let q = 0;
+  while (q < PARTS) {
+    if (linkPending[q] == 1) {
+      let s = korg.read.step(q);
+      if (s >= 0) {
+        if (korg.seq.getOn(q, s) == 1) {
+          if (korg.seq.getVelocity(q, s) > 1) {
+            korg.mute(q, 1);       // der Ton ist schon angeschlagen und klingt weiter
+            linkMuted[q] = 1;
+            linkPending[q] = 0;
+          }
+        }
+      }
+    }
+    q += 1;
+  }
+});
+
+korg.onEvent("patternChange", (index) => {
+  phase = -1;
+  full = 1;
+  syncS = 0;
+});
+
+korg.onEvent("frame", () => {
+  if (started == 0) { return; }
+  if (phase < 0) {
+    if (loadRoles() == 1) { full = 1; }
+    phase = 0;
+    return;
+  }
+  if (phase < 16) {
+    let n = 0;
+    while (n < PER_FRAME) {
+      if (full == 1) { readPart(phase); n += 1; }
+      else { if (cutG[phase] > 0) { readPart(phase); n += 1; } }
+      phase += 1;
+      if (phase >= 16) { n = PER_FRAME; }
+    }
+    return;
+  }
+  if (phase == 16) {
+    buildGroups();
+    phase = 17;
+    return;
+  }
+  if (full == 0) {
+    while (phase < 33) {
+      if (byG[phase - 17] > 0) { phase = phase + 100; } else { phase += 1; }
+    }
+    if (phase >= 100) { phase -= 100; }
+    if (phase >= 33) {
+      phase = -1;
+      return;
+    }
+  }
+  let p = phase - 17;
+  let lim = steps;
+  if (full == 1) { lim = 64; }
+  let e = syncS + CHUNK;
+  if (e > lim) { e = lim; }
+  syncPart(p, syncS, e);
+  syncS = e;
+  if (syncS < lim) { return; }
+  syncS = 0;
+  phase += 1;
+  if (phase >= 33) {
+    phase = -1;
+    full = 0;
+  }
+});

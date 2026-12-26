@@ -1,0 +1,67 @@
+{
+ "format": "gelumpe-fx",
+ "version": 2,
+ "kind": "mfx",
+ "name": "Beat Gate 2",
+ "description": "Quarter note gate, like a fader chop on a DJ mixer. Hold the touchpad: one short hit on every beat, silence in between. Left: short and dry, right: a bit longer. Y does nothing. PLAY restarts the bar. Version 2 of 4: each version puts the hit at another spot in the beat.",
+ "creator": "Dämon",
+ "stages": [
+  {
+   "stage": "mfx",
+   "unit": 53,
+   "unitName": "M_level_mod",
+   "params": {
+    "amp_level": 127,
+    "output_gain_adjust": 38,
+    "level_mod_source": 4,
+    "level_mod_int": 0,
+    "level_mod_type": 0,
+    "saturation": 1,
+    "lfo_sync": 1,
+    "lfo_speed": 33,
+    "lfo_sync_note": 6,
+    "lfo_phase": 27,
+    "lfo_reset": 0,
+    "lfo_reset_phase": 50
+   }
+  }
+ ],
+ "map": [
+  {
+   "source": 65,
+   "chain": 10,
+   "param": 4,
+   "low": 127,
+   "high": 0
+  },
+  {
+   "source": 65,
+   "chain": 10,
+   "param": 0,
+   "low": 0,
+   "high": 127
+  },
+  {
+   "source": 69,
+   "chain": 2,
+   "param": 3,
+   "low": 0,
+   "high": 0
+  },
+  {
+   "source": 68,
+   "chain": 2,
+   "param": 3,
+   "low": 28,
+   "high": 28
+  },
+  {
+   "source": 74,
+   "chain": 2,
+   "param": 10,
+   "low": 0,
+   "high": 1
+  }
+ ],
+ "crc32": 2980841327
+}
