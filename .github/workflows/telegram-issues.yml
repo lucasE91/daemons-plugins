@@ -1,0 +1,34 @@
+# Schickt neue GitHub-Issues und Kommentare anderer Leute an deinen Telegram-Bot.
+# Braucht zwei Repository-Secrets (Settings > Secrets and variables > Actions):
+#   TELEGRAM_BOT_TOKEN  und  TELEGRAM_CHAT_ID
+name: Telegram bei neuen Issues
+
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  notify:
+    # Eigene Kommentare nicht melden
+    if: github.event_name == 'issues' || github.event.comment.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Nachricht an Telegram
+        env:
+          TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          KIND: ${{ github.event_name }}
+          TITLE: ${{ github.event.issue.title }}
+          URL: ${{ github.event.comment.html_url || github.event.issue.html_url }}
+          WHO: ${{ github.event.comment.user.login || github.event.issue.user.login }}
+          BODY: ${{ github.event.comment.body || github.event.issue.body }}
+        run: |
+          if [ "$KIND" = "issue_comment" ]; then HEAD="💬 Neuer Kommentar auf GitHub"; else HEAD="🐙 Neues GitHub-Issue"; fi
+          TEXT=$(printf '%s\n%s\nvon %s\n\n%s\n\n%s' "$HEAD" "$TITLE" "$WHO" "${BODY:0:1500}" "$URL")
+          jq -n --arg c "$CHAT" --arg t "$TEXT" '{chat_id: $c, text: $t, link_preview_options: {is_disabled: true}}' \
+            | curl -sS -f -X POST -H 'Content-Type: application/json' -d @- \
+              "https://api.telegram.org/bot${TOKEN}/sendMessage" > /dev/null
