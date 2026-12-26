@@ -266,7 +266,7 @@ html[lang="de"] [data-l="de"]{display:revert}
         <option>Envelopes 3.0</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.0</option><option>Bass Follow Legacy 2.0</option><option>ESX Ribbon 1.1</option><option>ESX Short Dly</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
       </select></label>
     <label><span><span data-l="en">BLECHTRIBE version (BLECH &gt; VERSION)</span><span data-l="de">BLECHTRIBE-Version (BLECH &gt; VERSION)</span></span><input name="version" maxlength="40" placeholder="1.4.11 / 1.5 BETA"></label>
-    <label><span><span data-l="en">What happened? What did you do before?</span><span data-l="de">Was ist passiert? Was hast du vorher gemacht?</span></span><textarea name="what" maxlength="2000" required></textarea></label>
+    <label><span><span data-l="en">What happened? What did you do before?</span><span data-l="de">Was ist passiert? Was hast du vorher gemacht?</span></span><textarea name="what" minlength="5" maxlength="2000" required></textarea></label>
     <label><span><span data-l="en">Contact for questions (optional: Discord, Instagram, mail)</span><span data-l="de">Kontakt für Rückfragen (optional: Discord, Instagram, Mail)</span></span><input name="contact" maxlength="120"></label>
     <label><span><span data-l="en">Photos or short videos (optional, up to 3, max 20 MB each, about 20–30 s of phone video)</span><span data-l="de">Fotos oder kurze Videos (optional, bis zu 3, je höchstens 20 MB, etwa 20–30 s Handyvideo)</span></span><input type="file" name="att" accept="image/*,video/*" multiple></label>
     <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -313,7 +313,9 @@ form.onsubmit = async e => {
   try {
     const r = await fetch(BUG_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
     if (r.status === 429) { msg.textContent = T("Please wait 30 seconds and try again.", "Bitte 30 Sekunden warten und nochmal senden."); return; }
-    if (!r.ok) { msg.textContent = fail; return; }
+    if (r.status === 400) { msg.textContent = T("Please describe the problem in a few more words.", "Bitte beschreib das Problem in ein paar Worten mehr."); return; }
+    if (r.status === 403) { msg.textContent = T("This page is not allowed to send (setup error).", "Diese Seite darf nicht senden (Fehler in der Einrichtung, Code 403)."); return; }
+    if (!r.ok) { msg.textContent = fail + ` (${r.status})`; return; }
     const { ticket } = await r.json();
     let lost = 0;
     for (let i = 0; i < files.length; i++) {
