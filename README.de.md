@@ -7,7 +7,7 @@
 
 <h3 align="center">Plugins und Effekte für BLECHTRIBE auf dem roten Electribe 2 Sampler.</h3>
 
-<p align="center">Von Dämon (lucasE91). Plugins und Effekte für BLECHTRIBE. Envelopes zeichnet Hüllkurve, Filter und Modulation direkt aufs Display, jetzt mit einem Punkt, der beim Abspielen zeigt, wo die Modulation gerade steht. Spectrum macht den Startbildschirm zum Live-Spektrum mit Pegelmesser, Clip-Anzeige und Infozeile. Dazu Basslines, die auf die Kick reagieren, sowie ein Beat Gate als Master-Effekt.</p>
+<p align="center">Hüllkurven, die du beim Drehen siehst. Ein Live-Spektrum auf dem Hauptbildschirm. Und ein Bass, der deiner Kick folgt.<br>Von Dämon (lucasE91)</p>
 
 <p align="center">
   <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe"><img alt="Hauptprojekt: BLECHTRIBE von Kuhler Buhler" src="https://img.shields.io/badge/Hauptprojekt-BLECHTRIBE%20von%20Kuhler%20Buhler%20%E2%86%92-2d6579?style=for-the-badge" height="48"></a>

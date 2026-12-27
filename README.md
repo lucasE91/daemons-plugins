@@ -7,7 +7,7 @@
 
 <h3 align="center">Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler.</h3>
 
-<p align="center">By Dämon (lucasE91). Plugins and effects for BLECHTRIBE. Envelopes draws amp envelope, filter and modulation right on the display, now with a marker that shows where the modulation is while the pattern plays. Spectrum turns the home screen into a live spectrum analyzer with level meter, clip light and an info line. Plus basslines that react to the kick, as well as a Beat Gate as master effect.</p>
+<p align="center">Envelopes you see while you turn. A live spectrum on the main screen. And a bass that follows your kick.<br>By Dämon (lucasE91)</p>
 
 <p align="center">
   <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe"><img alt="Main project: BLECHTRIBE by Kuhler Buhler" src="https://img.shields.io/badge/Main%20project-BLECHTRIBE%20by%20Kuhler%20Buhler%20%E2%86%92-2d6579?style=for-the-badge" height="48"></a>
