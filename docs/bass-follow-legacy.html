@@ -179,6 +179,22 @@
 const REPO = "lucasE91/daemons-plugins", BRANCH = "main";
 document.querySelectorAll("[data-file]").forEach(a => { a.href = `https://github.com/${REPO}/raw/${BRANCH}/${a.dataset.file}`; });
 document.querySelectorAll("[data-src]").forEach(a => { a.href = `https://github.com/${REPO}/blob/${BRANCH}/${a.dataset.src}`; });
+// Downloads: GitHub zeigt Textdateien (.e2fx, .js) im Browser an statt sie zu speichern.
+// Darum die Datei holen und als Download mit ihrem Namen anbieten (raw.githubusercontent erlaubt das).
+document.querySelectorAll("a[data-file]").forEach(a => a.addEventListener("click", async e => {
+  e.preventDefault();
+  const name = a.dataset.file.split("/").pop();
+  const url = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/${a.dataset.file}`;
+  try {
+    const r = await fetch(url, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const blob = new Blob([await r.arrayBuffer()], { type: "application/octet-stream" });
+    const u = URL.createObjectURL(blob);
+    const t = document.createElement("a"); t.href = u; t.download = name; document.body.append(t); t.click(); t.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  } catch (err) { location.href = a.href; }
+}));
+
 function setLang(l){
   document.documentElement.lang = l;
   document.getElementById("l-en").setAttribute("aria-pressed", l === "en");
