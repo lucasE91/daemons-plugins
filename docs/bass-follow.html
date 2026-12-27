@@ -21,11 +21,13 @@
 </nav>
 <main class="page">
   <a class="back" href="index.html"><span data-l="en">← All plugins</span><span data-l="de">← Alle Plugins</span></a>
-  <h1>Bass Follow <small>2.6</small> <span class="tag preview">1.5 beta</span></h1>
+  <h1>Bass Follow <small>2.7.1</small> <span class="tag preview">1.5 beta</span></h1>
   <p data-l="en">Makes the bassline play around the kick, like a sidechain on the sequencer. The bass makes room for every kick, follows kick rolls and triplets, and can be muted together with the kick.</p>
   <p data-l="de">Lässt die Bassline um die Kick herum spielen, wie ein Sidechain im Sequencer. Der Bass macht jeder Kick Platz, folgt Kickrolls und Triolen und lässt sich zusammen mit der Kick muten.</p>
   <p data-l="en"><b>Why:</b> kick and bass in the same place sound muddy. With Bass Follow the low end stays clean, even when you play rolls live.</p>
   <p data-l="de"><b>Wozu:</b> Kick und Bass an derselben Stelle klingen matschig. Mit Bass Follow bleibt der Bassbereich sauber, auch wenn du live Rolls spielst.</p>
+  <p data-l="en"><b>For which music:</b> Made for offbeat bass: the bass always plays 2 steps after the kick, other bass notes are hidden while the plugin is on. Not for 16th-note, acid or rolling basslines.</p>
+  <p data-l="de"><b>Für welche Musik:</b> Für Offbeat-Bass gemacht: Der Bass spielt immer 2 Steps nach der Kick, andere Bassnoten sind ausgeblendet, solange das Plugin an ist. Nichts für 16tel-, Acid- oder rollende Basslines.</p>
   <h2><span data-l="en">What happens in the pattern</span><span data-l="de">Was im Pattern passiert</span></h2>
   <div class="diagram bfsim" id="bfsim">
     <div class="bfbar">
@@ -149,7 +151,7 @@
   <p data-l="de">Im Part-Menü die Kick auf <code>CUT 1</code> und den Bass auf <code>CUT BY 1</code> stellen. Das Plugin liest diese Werte, sonst gibt es nichts einzustellen.</p>
   <h2><span data-l="en">Menu</span><span data-l="de">Menü</span></h2>
   <dl class="legend">
-    <dt>BASS FOLLOW ON</dt><dd><span data-l="en">The whole plugin. Off restores all bass notes. Turn it off before WRITE, or the changed bass notes are saved.</span><span data-l="de">Das ganze Plugin. Aus stellt alle Bassnoten wieder her. Vor WRITE ausschalten, sonst werden die veränderten Bassnoten gespeichert.</span></dd>
+    <dt>BASS FOLLOW ON</dt><dd><span data-l="en">The whole plugin. Off restores all bass notes. WRITE always saves your own notes: the plugin puts them back, passes WRITE on and starts again about 2 seconds after you confirm.</span><span data-l="de">Das ganze Plugin. Aus stellt alle Bassnoten wieder her. WRITE speichert immer deine eigenen Noten: Das Plugin stellt sie zurück, gibt WRITE weiter und macht etwa 2 Sekunden nach dem Bestätigen weiter.</span></dd>
     <dt>KICK MUTES BASS</dt><dd><span data-l="en">1 = TAP + kick takes the bass along. 0 = off, TAP is normal tap tempo.</span><span data-l="de">1 = TAP + Kick nimmt den Bass mit. 0 = aus, TAP ist normales Tap-Tempo.</span></dd>
   </dl>
   <h2><span data-l="en">On BLECHTRIBE 1.4.x?</span><span data-l="de">Auf BLECHTRIBE 1.4.x?</span></h2>

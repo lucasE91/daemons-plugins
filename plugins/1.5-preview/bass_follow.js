@@ -1,4 +1,4 @@
-// BASS FOLLOW v2.6 by lucasE91
+// BASS FOLLOW v2.7.1 by lucasE91
 //
 // Makes basslines play nicely with the CUT / CUT BY groups of BLECHTRIBE 1.5.
 //
@@ -12,7 +12,7 @@
 //
 // Menu BLECH (1 = on, 0 = off):
 //
-// BASS FOLLOW ON: the whole plugin. Off restores all bass notes. Turn it off before WRITE, or the changed bass notes are saved.
+// BASS FOLLOW ON: the whole plugin. Off restores all bass notes. WRITE saves your own notes: the plugin puts them back first and pauses for a moment.
 //
 // KICK MUTES BASS: 1 = TAP + kick as above. 0 = off, TAP is normal tap tempo.
 //
@@ -38,14 +38,17 @@
 //                (SHIFT + Pad ging nicht: das öffnet in der Firmware die Motion Sequence.)
 // Plugin aus (Menü "BASS FOLLOW ON" auf 0): alle Bassnoten kommen zurück.
 // Kompiliert mit Plugin-API 25, braucht aber BLECHTRIBE 1.5 (erst dort gibt es CUT/CUT BY).
-// Vor dem Speichern (WRITE) eines Patterns am besten das Plugin aus, sonst landen
-// ausgeblendete oder stumme Bassnoten so im Pattern.
+// v2.7: WRITE wird abgefangen, das Plugin stellt erst alle eigenen Noten zurück und gibt WRITE dann weiter.
+//       Ausgeblendete Noten sind im Pattern markiert und wandern beim Patternwechsel nicht mehr mit.
 
 const PARTS = 16;
 const NPAT = 250;
 const GROUPS = 17;            // 0 = keine, 1..16
 const PER_FRAME = 1;          // Parts je Frame beim Lesen der Kicks
-const CHUNK = 16;             // Steps je Frame beim Abgleichen (Zeitbudget am Gerät)
+const MARK = 125;             // Gate-Wert, der einen ausgeblendeten Step markiert (nie zu hören, der Step ist aus)
+const CLEAN_MAX = 5;          // so viele Steps räumt das Plugin je Frame auf
+const PAUSE = 250;            // so viele Frames ruht es höchstens nach WRITE (10 s)
+const CHUNK = 8;             // Steps je Frame beim Abgleichen (Zeitbudget am Gerät)
 const CUT_AT = 46;            // Byte im Part-Block: CUT
 const BY_AT = 47;             // Byte im Part-Block: CUT BY
 
@@ -56,6 +59,8 @@ const groupMask = new Array(34);  // je Gruppe 0..16: an welchen Steps sie schne
 const origNote = new Array(1024); // Tonhöhe versteckter eigener Noten (FOLLOW)
 const hidden = new Array(1024);   // 1 = eigene Note gerade ausgeblendet (FOLLOW), Daten in orig*
 const followMask = new Array(34); // je Gruppe: wo der Bass bei FOLLOW hingehört (Bits)
+const st = new Array(1024);       // was das Plugin auf dem Step gemacht hat, siehe checkStep
+const used = new Array(16);       // 1 = in diesem Part hat das Plugin etwas verändert
 const origVel = new Array(1024);  // Velocity eigener Noten, die für eine Kick stumm sind
 const origGate = new Array(1024); // ihr Gate, falls es 1 war (sonst 0)
 const rb = new Array(2);          // Lesepuffer CUT, CUT BY
@@ -231,10 +236,136 @@ function restoreOwn(p, s, i) {
   let nt = origNote[i];
   if (hidden[i] == 0) { nt = korg.seq.getNote(p, s, 0); }
   korg.seq.setStep(p, s, nt, v);
-  if (origGate[i] > 0) { korg.seq.setGate(p, s, origGate[i]); }
+  if (hidden[i] == 1) { korg.seq.setGate(p, s, origGate[i]); }
+  else { if (origGate[i] > 0) { korg.seq.setGate(p, s, origGate[i]); } }
+  st[i] = 0;
   origVel[i] = 0;
   origGate[i] = 0;
   hidden[i] = 0;
+  return 0;
+}
+
+
+// ---------- v2.7: Buchführung, damit nichts vom Plugin im falschen oder gespeicherten Pattern landet ----------
+// hidden[i] = 1  eigene Note ist ausgeblendet. Zusätzlich trägt der (ausgeschaltete) Step im Pattern das Gate MARK.
+//                Fehlt die Marke, wurde inzwischen ein anderes Pattern geladen: die gemerkte Note gehört nicht hierher.
+// st[i]          2 = eigene Note stumm (Velocity 1), 3 = Folge-Note vom Plugin, 4 = Geisternote vom Plugin
+function checkStep(p, s, i) {
+  if (hidden[i] == 0) { if (st[i] == 0) { return 0; } }
+  let on = korg.seq.getOn(p, s);
+  let gt = korg.seq.getGate(p, s);
+  let vel = korg.seq.getVelocity(p, s);
+  let k = st[i];
+  if (k > 0) {
+    let ok = 0;
+    if (on == 1) {
+      if (k == 4) { if (vel == 1) { if (gt == 1) { ok = 1; } } }
+      if (k == 3) { if (isFollowGate(gt) == 1) { if (korg.seq.getNote(p, s, 0) == origNote[i]) { ok = 1; } } }
+      if (k == 2) { if (vel == 1) { if (gt != 1) { if (korg.seq.getNote(p, s, 0) == origNote[i]) { ok = 1; } } } }
+    }
+    if (ok == 0) { st[i] = 0; if (k == 4) { hidden[i] = 0; } }
+    return 0;
+  }
+  if (gt != MARK) { hidden[i] = 0; return 0; }
+  if (on == 1) { korg.seq.setGate(p, s, origGate[i]); hidden[i] = 0; }   // von Hand wieder eingeschaltet
+  return 0;
+}
+
+// Eigene Note ausblenden: Step aus und markieren
+function hideOwn(p, s, i, nt) {
+  origNote[i] = nt;
+  hidden[i] = 1;
+  used[p] = 1;
+  st[i] = 0;
+  korg.seq.setStep(p, s, -1, 0);
+  korg.seq.setGate(p, s, MARK);
+  return 0;
+}
+
+// Alles vom Plugin auf diesem Step zurücknehmen
+function cleanStep(p, s, i) {
+  checkStep(p, s, i);
+  let k = st[i];
+  if (k >= 3) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; }
+  if (k == 2) { restoreOwn(p, s, i); }
+  if (hidden[i] == 1) { restoreOwn(p, s, i); }
+  return 0;
+}
+
+// Aufräumen vor dem Speichern: je Frame höchstens CLEAN_MAX veränderte Steps
+let saving = 0;                // 0 normal, 1 räumt auf, 2 sauber und Pause
+let cleanAt = 0;
+let pauseT = 0;
+let writeHeld = 0;
+function holdWrite(on) {
+  if (on != writeHeld) { korg.keyHold(korg.key.WRITE, on); writeHeld = on; }
+  return 0;
+}
+function cleanTick() {
+  let n = 0;
+  let scan = 0;
+  while (cleanAt < 1024) {
+    if ((cleanAt & 63) == 0) {
+      while (cleanAt < 1024 && used[cleanAt >> 6] == 0) { cleanAt += 64; }   // Parts ohne Änderungen überspringen
+      if (cleanAt >= 1024) { break; }
+    }
+    if (n >= CLEAN_MAX) { return 0; }
+    if (scan >= 48) { return 0; }
+    if ((hidden[cleanAt] | st[cleanAt]) != 0) { cleanStep(cleanAt >> 6, cleanAt & 63, cleanAt); n += 1; }
+    cleanAt += 1;
+    scan += 1;
+  }
+  saving = 2;
+  pauseT = PAUSE;
+  holdWrite(0);                // der nächste Druck (Bestätigen) geht direkt an die Firmware
+  korg.pressKey(korg.key.WRITE);
+  return 0;
+}
+function savingFrame() {
+  if (saving == 1) { cleanTick(); return 0; }
+  pauseT -= 1;
+  if (pauseT <= 0) { saving = 0; phase = -1; full = 1; syncS = 0; }
+  return 0;
+}
+function savingKey(key) {
+  if (key == korg.key.WRITE) {
+    if (saving == 0) { if (writeHeld == 1) { saving = 1; cleanAt = 0; } }
+    else { if (saving == 2) { pauseT = 50; } }        // bestätigt: 2 s später weiter
+  }
+  if (key == korg.key.EXIT) { if (saving == 2) { pauseT = 8; } }
+  return 0;
+}
+// WRITE nur abfangen, solange das Plugin in diesem Pattern etwas zu tun hat
+function updateHold() {
+  let need = 0;
+  if (onCut == 1) {
+    let p = 0;
+    while (p < PARTS) { if (byG[p] > 0) { need = 1; } p += 1; }
+  }
+  holdWrite(need);
+  return 0;
+}
+
+// v2.7: Liegt im Pattern, das JETZT geladen ist, wirklich eine Kick dieser Gruppe auf dem Step?
+// Nach einem Wechsel im laufenden Betrieb stimmen die gemerkten Kicks kurz nicht mehr.
+function kickAt(g, s) {
+  let q = 0;
+  while (q < PARTS) {
+    if (cutG[q] == g) {
+      if (korg.seq.getOn(q, s) == 1) { if (korg.seq.getVelocity(q, s) != 1) { return 1; } }
+    }
+    q += 1;
+  }
+  return 0;
+}
+// 1 = die gemerkten Kicks passen nicht zum geladenen Pattern: alles neu lesen, nichts schreiben
+let restart = 0;
+function groupGone(g) {
+  let s = 0;
+  while (s < steps) {
+    if (((groupMask[g * 2 + (s >> 5)] >> (s & 31)) & 1) == 1) { return 1 - kickAt(g, s); }
+    s += 1;
+  }
   return 0;
 }
 
@@ -242,6 +373,18 @@ function syncPart(p, s0, s1) {
   let g = byG[p];
   if (onCut == 0) { g = 0; }
   if (g >= GROUPS) { g = 0; }
+  if (g == 0) {                // nichts zu schneiden: nur eigene Änderungen zurücknehmen, sonst nichts anfassen
+    if (used[p] == 0) { return 0; }
+    let c = s0;
+    while (c < s1) {
+      if ((hidden[p * 64 + c] | st[p * 64 + c]) != 0) { cleanStep(p, c, p * 64 + c); }
+      c += 1;
+    }
+    if (s1 >= 64) { used[p] = 0; }
+    return 0;
+  }
+  if (groupGone(g) == 1) { restart = 1; return 0; }
+  used[p] = 1;
   let fm = 0;                  // FOLLOW aktiv für diesen Part (nur wenn die Gruppe Kicks hat)
   if (g > 0) {
     if (follow == 1) {
@@ -265,6 +408,11 @@ function syncPart(p, s0, s1) {
         if (fm == 1) { fol = (followMask[g * 2 + (s >> 5)] >> (s & 31)) & 1; }
       }
     }
+    if (s >= steps) {          // hinter dem Patternende nichts setzen, nur Eigenes zurücknehmen
+      while (s < s1) { cleanStep(p, s, p * 64 + s); s += 1; }
+      return 0;
+    }
+    checkStep(p, s, i);
     if (korg.seq.getOn(p, s) == 1) {
       let vel = korg.seq.getVelocity(p, s);
       let gt = korg.seq.getGate(p, s);
@@ -275,6 +423,7 @@ function syncPart(p, s0, s1) {
         } else {
           // stumme eigene Note
           if (nt >= 0) { syncNote = nt; }
+          if (st[i] != 2) { st[i] = 2; origNote[i] = nt; origVel[i] = 100; origGate[i] = 0; }   // aus einem früher so gespeicherten Pattern
           let back = 0;
           if (want == 0) { back = 1; }
           if (prio == 0) { back = 1; }
@@ -282,17 +431,18 @@ function syncPart(p, s0, s1) {
             if (fol == 1) { restoreOwn(p, s, i); }
             else {
               // passt bei FOLLOW nicht: ausblenden statt stumm
-              origNote[i] = nt;
-              hidden[i] = 1;
-              korg.seq.setStep(p, s, -1, 0);
+              if (origGate[i] == 0) { origGate[i] = gt; }
+              hideOwn(p, s, i, nt);
             }
           }
         }
       } else {
         if (isFollowGate(gt) == 1) {
           // Folge-Note vom Plugin
-          if (want == 1) { korg.seq.setStep(p, s, -1, 0); }
-          else { if (fm == 0) { korg.seq.setStep(p, s, -1, 0); } else { if (fol == 0) { korg.seq.setStep(p, s, -1, 0); } } }
+          st[i] = 3;
+          origNote[i] = nt;
+          if (want == 1) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; }
+          else { if (fm == 0) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; } else { if (fol == 0) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; } } }
         } else {
           // eigene Note
           if (nt >= 0) { syncNote = nt; }
@@ -314,15 +464,15 @@ function syncPart(p, s0, s1) {
               korg.seq.setGate(p, s, 2);  // sonst sähe sie aus wie eine Geisternote
             }
             korg.seq.setStep(p, s, nt, 1);
+            origNote[i] = nt;
+            st[i] = 2;
           } else {
             if (want == 0) {
               if (fol == 0) {
                 // FOLLOW: eigene Note liegt nicht 2 Steps nach einer Kick -> ausblenden, merken
                 origVel[i] = vel;
                 origGate[i] = gt;
-                origNote[i] = nt;
-                hidden[i] = 1;
-                korg.seq.setStep(p, s, -1, 0);
+                hideOwn(p, s, i, nt);
               }
             }
           }
@@ -341,9 +491,12 @@ function syncPart(p, s0, s1) {
         } else {
           if (fm == 1) {
             if (fol == 1) {
+              if (kickAt(g, (s + steps - 2) % steps) == 0) { restart = 1; return 0; }
               // FOLLOW: hier gehört ein Bass hin -> Folge-Note mit Ton und Velocity der letzten eigenen Note
               if (syncNote < 0) { syncNote = lastNote(p); }
               korg.seq.setStep(p, s, syncNote, syncVel);
+              origNote[i] = syncNote;
+              st[i] = 3;
               if (syncGate > 96) { korg.seq.setGate(p, s, 126); } else { korg.seq.setGate(p, s, 95); }
             }
           }
@@ -384,6 +537,7 @@ korg.onEvent("padMode", (mode) => {
   tapHold();
 });
 korg.onEvent("buttonPress", (key) => {
+  savingKey(key);
   if (key == korg.key.TAP) { if (tapHeld == 1) { tapDown = 1; } }
 });
 korg.onEvent("buttonRelease", (key) => {
@@ -391,7 +545,7 @@ korg.onEvent("buttonRelease", (key) => {
 });
 
 korg.onEvent("menu", (id, value) => {
-  if (id == menuOn) { onCut = value; }
+  if (id == menuOn) { onCut = value; saving = 0; }
   if (id == menuLink) {
     link = value;
     if (link == 0) {
@@ -535,6 +689,8 @@ korg.onEvent("step", (st) => {
 });
 
 korg.onEvent("patternChange", (index) => {
+  let q = 0;
+  while (q < PARTS) { linkPending[q] = 0; q += 1; }   // ein wartender Bass gehört zum alten Pattern
   phase = -1;
   full = 1;
   syncS = 0;
@@ -543,6 +699,7 @@ korg.onEvent("patternChange", (index) => {
 korg.onEvent("frame", () => {
   if (started == 0) { return; }
   ledTick();
+  if (saving > 0) { savingFrame(); return; }
   if (phase < 0) {
     if (loadRoles() == 1) { full = 1; }
     phase = 0;
@@ -560,6 +717,7 @@ korg.onEvent("frame", () => {
   }
   if (phase == 16) {
     buildGroups();
+    updateHold();
     phase = 17;
     return;
   }
@@ -573,12 +731,19 @@ korg.onEvent("frame", () => {
       return;
     }
   }
+  if (syncS == 0) {
+    while (phase < 33 && byG[phase - 17] == 0 && used[phase - 17] == 0) { phase += 1; }
+    if (phase >= 33) { phase = -1; full = 0; return; }
+  }
   let p = phase - 17;
   let lim = steps;
   if (full == 1) { lim = 64; }
   let e = syncS + CHUNK;
   if (e > lim) { e = lim; }
+  korg.read.patternBytes(rb, -1, 2048 + 816 * p + CUT_AT);
+  if (rb[1] != byG[p]) { if (rb[1] < GROUPS) { phase = -1; full = 1; syncS = 0; return; } }
   syncPart(p, syncS, e);
+  if (restart == 1) { restart = 0; phase = -1; full = 1; syncS = 0; return; }
   syncS = e;
   if (syncS < lim) { return; }
   syncS = 0;

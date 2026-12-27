@@ -58,6 +58,12 @@ h2{font:600 22px var(--mono);margin:40px 0 6px;display:flex;align-items:center;g
 h2 .tag{font:600 11px var(--mono);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}
 .tag.stable{background:#1f4d22;color:#d7f5d8}
 .tag.preview{background:#4a0b0f;color:#ffd9d6}
+.log{border-left:2px solid var(--line);padding:2px 0 2px 18px;margin:0 0 32px}
+.log h3{margin:14px 0 6px;font:600 15px var(--mono)}
+.log h3 small{color:var(--muted);font-weight:400;margin-left:6px}
+.log ul{margin:0 0 18px;padding-left:18px}
+.log li{margin:4px 0}
+.log p{margin:0;color:var(--muted)}
 .section-sub{color:var(--muted);margin:0 0 16px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:background .15s}
@@ -131,16 +137,22 @@ html[lang="de"] [data-l="de"]{display:revert}
     <a class="badge preview" href="#preview"><span data-l="en">Preview · 1.5 beta</span><span data-l="de">Preview · 1.5 Beta</span></a>
   </div>
 
+  <div class="note" id="news">
+    <h3><span data-l="en">New: Bass Follow 2.7.1 (27 Dec 2026)</span><span data-l="de">Neu: Bass Follow 2.7.1 (27.12.2026)</span></h3>
+    <p data-l="en"><b>Please update if you use 2.6.</b> Fixed: after a pattern change, bass notes could turn up in the new pattern. WRITE now always saves your own notes. <a href="#changelog">Changelog</a></p>
+    <p data-l="de"><b>Bitte aktualisieren, wenn du 2.6 nutzt.</b> Behoben: Nach einem Patternwechsel konnten Bassnoten im neuen Pattern auftauchen. WRITE speichert jetzt immer deine eigenen Noten. <a href="#changelog">Changelog</a></p>
+  </div>
+
   <div class="note">
     <h3><span data-l="en">Which version should I use?</span><span data-l="de">Welche Version nehme ich?</span></h3>
-    <p data-l="en">The <b>stable plugins</b> were written and tested on <b>BLECHTRIBE 1.4.10</b> (plugin API 25). BLECHTRIBE 1.4.11 has the same plugin API, so they run there too. If you are on a normal release, take these.</p>
-    <p data-l="de">Die <b>stabilen Plugins</b> sind auf <b>BLECHTRIBE 1.4.10</b> geschrieben und getestet (Plugin-API 25). BLECHTRIBE 1.4.11 hat dieselbe Plugin-API, dort laufen sie also auch. Wenn du eine normale Version nutzt, nimm diese.</p>
+    <p data-l="en">The <b>stable plugins</b> are tested on <b>BLECHTRIBE 1.4.11</b> and run from 1.4.8 on. If you are on a normal release, take these.</p>
+    <p data-l="de">Die <b>stabilen Plugins</b> sind auf <b>BLECHTRIBE 1.4.11</b> getestet und laufen ab 1.4.8. Wenn du eine normale Version nutzt, nimm diese.</p>
     <p data-l="en">The <b>1.5 previews</b> need the <b>BLECHTRIBE 1.5 public beta</b>. They use new firmware features (cut groups, audio analysis). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.</p>
     <p data-l="de">Die <b>1.5-Previews</b> brauchen die <b>öffentliche Beta von BLECHTRIBE 1.5</b>. Sie nutzen neue Funktionen der Firmware (Cut Groups, Audio-Analyse). Die Beta-Firmware und diese Plugins ändern sich noch: Rechne mit Fehlern, und mit der nächsten Beta kann etwas kaputtgehen. Speichere deine Patterns mit WRITE und sichere deine SD-Karte, bevor du sie ausprobierst.</p>
   </div>
 
   <h2 id="stable"><span data-l="en">Stable plugins</span><span data-l="de">Stabile Plugins</span> <span class="tag stable">BLECHTRIBE 1.4.x</span></h2>
-  <p class="section-sub"><span data-l="en">Tested on 1.4.10, runs on 1.4.11.</span><span data-l="de">Getestet auf 1.4.10, laufen auf 1.4.11.</span></p>
+  <p class="section-sub"><span data-l="en">Tested on 1.4.11, run from 1.4.8 on.</span><span data-l="de">Getestet auf 1.4.11, laufen ab 1.4.8.</span></p>
   <div class="grid">
     <article class="card">
       <h3><a href="envelopes-legacy.html">Envelopes Legacy <small>2.0</small></a></h3>
@@ -151,10 +163,10 @@ html[lang="de"] [data-l="de"]{display:revert}
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Envelopes_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/envelopes_legacy.js">.js</a></div>
     </article>
     <article class="card">
-      <h3><a href="bass-follow-legacy.html">Bass Follow Legacy <small>2.6</small></a></h3>
-      <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. With KICK MUTES BASS on, muting the kick also mutes its bass after its next note, unmuting brings it back. Setup: hold SHIFT and press MFX HOLD.</p>
-      <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Mit KICK MUTES BASS an verstummt beim Muten der Kick auch ihr Bass nach seinem nächsten Ton, beim Entmuten kommt er zurück. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
-      <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
+      <h3><a href="bass-follow-legacy.html">Bass Follow Legacy <small>2.7.1</small></a></h3>
+      <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. Made for offbeat bass, not for 16th-note or acid lines. Setup: hold SHIFT and press MFX HOLD.</p>
+      <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Für Offbeat-Bass gemacht, nichts für 16tel- oder Acid-Linien. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
+      <div class="menu">BLECH: <code>BASS FOLLOW ON</code></div>
       <a class="more" href="bass-follow-legacy.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Bass_Follow_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/bass_follow_legacy.js">.js</a></div>
     </article>
@@ -180,9 +192,9 @@ html[lang="de"] [data-l="de"]{display:revert}
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Spectrum.blech">.blech</a><a data-src="plugins/1.5-preview/spectrum.js">.js</a></div>
     </article>
     <article class="card">
-      <h3><a href="bass-follow.html">Bass Follow <small>2.6</small></a></h3>
-      <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along.</p>
-      <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit.</p>
+      <h3><a href="bass-follow.html">Bass Follow <small>2.7.1</small></a></h3>
+      <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. Made for offbeat bass, not for 16th-note or acid lines. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along.</p>
+      <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Für Offbeat-Bass gemacht, nichts für 16tel- oder Acid-Linien. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit.</p>
       <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
       <a class="more" href="bass-follow.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Bass_Follow.blech">.blech</a><a data-src="plugins/1.5-preview/bass_follow.js">.js</a></div>
@@ -232,8 +244,8 @@ html[lang="de"] [data-l="de"]{display:revert}
 
   <h2><span data-l="en">Good to know</span><span data-l="de">Gut zu wissen</span></h2>
   <ul class="tips">
-    <li data-l="en"><b>Switch Bass Follow off before WRITE</b> (BASS FOLLOW ON = 0). Otherwise the moved bass notes and ghost notes get saved into your pattern.</li>
-    <li data-l="de"><b>Bass Follow vor WRITE ausschalten</b> (BASS FOLLOW ON = 0). Sonst landen die verschobenen Bassnoten und Ghost Notes in deinem Pattern.</li>
+    <li data-l="en"><b>Bass Follow 2.7.1 and WRITE:</b> it always saves your own notes. Still on 2.6? Switch it off before WRITE and before you change the pattern, or update.</li>
+    <li data-l="de"><b>Bass Follow 2.7.1 und WRITE:</b> Gespeichert werden immer deine eigenen Noten. Noch auf 2.6? Dann vor WRITE und vor dem Patternwechsel ausschalten, oder aktualisieren.</li>
     <li data-l="en">Never run a Legacy plugin together with its 1.5 version.</li>
     <li data-l="de">Lass nie ein Legacy-Plugin zusammen mit seiner 1.5-Version laufen.</li>
     <li data-l="en">Bass Follow Legacy keeps its cut groups for the last 6 patterns.</li>
@@ -243,6 +255,26 @@ html[lang="de"] [data-l="de"]{display:revert}
     <li data-l="en">Found a bug? <a class="issues" href="#">Open an issue</a> with your BLECHTRIBE version (BLECH &gt; VERSION), the plugin version and what you did.</li>
     <li data-l="de">Einen Fehler gefunden? <a class="issues" href="#">Melde ihn</a> mit deiner BLECHTRIBE-Version (BLECH &gt; VERSION), der Plugin-Version und dem, was du gemacht hast.</li>
   </ul>
+
+  <h2 id="changelog">Changelog</h2>
+  <p class="section-sub"><span data-l="en">What changed since the page went online.</span><span data-l="de">Was sich seit dem Start der Seite geändert hat.</span></p>
+  <div class="log">
+    <h3>Bass Follow 2.7.1 · Bass Follow Legacy 2.7.1 <small>2026-12-27</small></h3>
+    <ul data-l="en">
+      <li><b>Fixed:</b> after a pattern change, bass notes could turn up in the new pattern.</li>
+      <li><b>Fixed:</b> the plugin could change notes behind the end of the pattern and in parts without a cut group.</li>
+      <li><b>New:</b> WRITE always saves your own notes, you no longer have to switch the plugin off first.</li>
+      <li><b>Removed:</b> KICK MUTES BASS in the Legacy version. The 1.5 version keeps it.</li>
+    </ul>
+    <ul data-l="de">
+      <li><b>Behoben:</b> Nach einem Patternwechsel konnten Bassnoten im neuen Pattern auftauchen.</li>
+      <li><b>Behoben:</b> Das Plugin konnte Noten hinter dem Patternende und in Parts ohne Cut Group ändern.</li>
+      <li><b>Neu:</b> WRITE speichert immer deine eigenen Noten, du musst das Plugin vorher nicht mehr ausschalten.</li>
+      <li><b>Entfernt:</b> KICK MUTES BASS in der Legacy-Version. In der 1.5-Version bleibt es.</li>
+    </ul>
+    <h3><span data-l="en">First release</span><span data-l="de">Erste Veröffentlichung</span> <small>2026-12-27</small></h3>
+    <p>Envelopes 3.5, Spectrum 1.4, Bass Follow 2.6, Beat Gate, Envelopes Legacy 2.0, Bass Follow Legacy 2.6</p>
+  </div>
 
   <div class="bugbox" id="bug">
     <p><span data-l="en"><b>Something does not work?</b> Tell me your BLECHTRIBE version (BLECH &gt; VERSION), the plugin version and what you did. A short video of the display helps a lot.</span><span data-l="de"><b>Etwas funktioniert nicht?</b> Schreib mir deine BLECHTRIBE-Version (BLECH &gt; VERSION), die Plugin-Version und was du gemacht hast. Ein kurzes Video vom Display hilft sehr.</span></p>
@@ -271,7 +303,7 @@ html[lang="de"] [data-l="de"]{display:revert}
     <h3><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></h3>
     <label><span><span data-l="en">Plugin or effect</span><span data-l="de">Plugin oder Effekt</span></span>
       <select name="plugin">
-        <option>Envelopes 3.5</option><option>Spectrum 1.4</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.6</option><option>Bass Follow Legacy 2.6</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
+        <option>Envelopes 3.5</option><option>Spectrum 1.4</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.7.1</option><option>Bass Follow Legacy 2.7.1</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
       </select></label>
     <label><span><span data-l="en">BLECHTRIBE version (BLECH &gt; VERSION)</span><span data-l="de">BLECHTRIBE-Version (BLECH &gt; VERSION)</span></span><input name="version" maxlength="40" placeholder="1.4.11 / 1.5 BETA"></label>
     <label><span><span data-l="en">What happened? What did you do before?</span><span data-l="de">Was ist passiert? Was hast du vorher gemacht?</span></span><textarea name="what" minlength="5" maxlength="2000" required></textarea></label>

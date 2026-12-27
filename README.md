@@ -24,7 +24,7 @@
 > [!IMPORTANT]
 > **Which version should I use?**
 >
-> The **stable plugins** were written and tested on **BLECHTRIBE 1.4.10** (plugin API 25). BLECHTRIBE 1.4.11 has the same plugin API, so they run there too. If you are on a normal release, take these.
+> The **stable plugins** are tested on **BLECHTRIBE 1.4.11** and run from 1.4.8 on. If you are on a normal release, take these.
 >
 > The **1.5 previews** need the **BLECHTRIBE 1.5 public beta**. They use new firmware features (cut groups, audio analysis). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.
 
@@ -46,7 +46,7 @@ Folder: [`plugins/1.4.x`](plugins/1.4.x)
 | Plugin | What it does | BLECH menu |
 |---|---|---|
 | **Envelopes Legacy 2.0** | Draws the amp envelope, the filter curve or the modulation of the selected part while you turn the knob. With times in ms and frequencies in Hz. | AMP ON, FILTER ON, MOD ON |
-| **Bass Follow Legacy 2.6** | Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. With KICK MUTES BASS on, muting the kick also mutes its bass after its next note, unmuting brings it back. Setup: hold SHIFT and press MFX HOLD. | BASS FOLLOW ON, KICK MUTES BASS |
+| **Bass Follow Legacy 2.7.1** | Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. Made for offbeat bass, not for 16th-note or acid lines. Setup: hold SHIFT and press MFX HOLD. | BASS FOLLOW ON |
 
 ## Preview plugins for BLECHTRIBE 1.5 beta
 
@@ -56,7 +56,7 @@ Folder: [`plugins/1.5-preview`](plugins/1.5-preview) · ⚠️ beta, may be bugg
 |---|---|---|
 | **Envelopes 3.5** | Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends. In the MOD picture a marker runs along the curve with every note. | AMP ON, FILTER ON, MOD ON |
 | **Spectrum 1.4** | Turns the main screen into a live spectrum analyzer: 32 bars over a 100 Hz / 1 kHz / 10 kHz scale. Info line with pattern, tempo, master effect, the part you see (CH), level meter and clip light. Follows the selected part, also with PART< / PART>. Steps aside while you turn a knob or press a key. The whole mix as a source comes with the next beta. Audio analysis: Luigi's service from Spettro. | SPECTRUM ON, SPEC SOURCE, SPEC SENS, SPEC RETURN |
-| **Bass Follow 2.6** | Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along. | BASS FOLLOW ON, KICK MUTES BASS |
+| **Bass Follow 2.7.1** | Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along. | BASS FOLLOW ON, KICK MUTES BASS |
 
 ## Preview effects
 
@@ -83,7 +83,7 @@ Open the `.e2fx` file in the GELUMPE app in the effect editor (Baukasten) and wr
 
 ## Good to know
 
-- **Switch Bass Follow off before WRITE** (BASS FOLLOW ON = 0). Otherwise the moved bass notes and ghost notes get saved into your pattern.
+- **Bass Follow 2.7.1 and WRITE:** it always saves your own notes. Still on 2.6? Switch it off before WRITE and before you change the pattern, or update.
 - Never run a Legacy plugin together with its 1.5 version.
 - Bass Follow Legacy keeps its cut groups for the last 6 patterns.
 - Envelopes only reads, it never changes your patterns.

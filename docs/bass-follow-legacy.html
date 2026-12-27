@@ -21,11 +21,13 @@
 </nav>
 <main class="page">
   <a class="back" href="index.html"><span data-l="en">← All plugins</span><span data-l="de">← Alle Plugins</span></a>
-  <h1>Bass Follow Legacy <small>2.6</small> <span class="tag stable">BLECHTRIBE 1.4.x</span></h1>
-  <p data-l="en">Brings cut groups to BLECHTRIBE 1.4.x, which has no CUT / CUT BY in the Part menu. The kick cuts the bass, the bass follows kick rolls and triplets, and muting the kick can take its bass along.</p>
-  <p data-l="de">Bringt Cut Groups auf BLECHTRIBE 1.4.x, das noch kein CUT / CUT BY im Part-Menü hat. Die Kick schneidet den Bass, der Bass folgt Kickrolls und Triolen, und das Muten der Kick kann ihren Bass mitnehmen.</p>
+  <h1>Bass Follow Legacy <small>2.7.1</small> <span class="tag stable">BLECHTRIBE 1.4.x</span></h1>
+  <p data-l="en">Brings cut groups to BLECHTRIBE 1.4.x, which has no CUT / CUT BY in the Part menu. The kick cuts the bass, and the bass follows kick rolls and triplets.</p>
+  <p data-l="de">Bringt Cut Groups auf BLECHTRIBE 1.4.x, das noch kein CUT / CUT BY im Part-Menü hat. Die Kick schneidet den Bass, und der Bass folgt Kickrolls und Triolen.</p>
   <p data-l="en"><b>Why:</b> kick and bass at the same time sound muddy. On 1.4 nothing cuts the bass by itself, this plugin does it with ghost notes.</p>
   <p data-l="de"><b>Wozu:</b> Kick und Bass gleichzeitig klingen matschig. Auf der 1.4 schneidet nichts den Bass von selbst, dieses Plugin macht es mit Ghost Notes.</p>
+  <p data-l="en"><b>For which music:</b> Made for offbeat bass: the bass always plays 2 steps after the kick, other bass notes are hidden while the plugin is on. Not for 16th-note, acid or rolling basslines.</p>
+  <p data-l="de"><b>Für welche Musik:</b> Für Offbeat-Bass gemacht: Der Bass spielt immer 2 Steps nach der Kick, andere Bassnoten sind ausgeblendet, solange das Plugin an ist. Nichts für 16tel-, Acid- oder rollende Basslines.</p>
   <h2><span data-l="en">Try it</span><span data-l="de">Ausprobieren</span></h2>
   <div class="diagram bfsim" id="bfsim" data-legacy="1">
     <div class="bfbar">
@@ -38,7 +40,6 @@
     <div class="bfgrid" id="bfgrid"></div>
     <div class="bfbar">
       <button type="button" id="bfmk"><span data-l="en">Mute kick</span><span data-l="de">Kick muten</span></button>
-      <label class="bfsw"><input type="checkbox" id="bflink" checked> <span>KICK MUTES BASS</span></label>
       <span class="bfstate" id="bfstate"></span>
     </div>
     <div class="bfkey"><span class="k">■</span> Kick <span class="b">■</span> <span data-l="en">bass plays</span><span data-l="de">Bass spielt</span> <span class="a">■</span> <span data-l="en">added by the plugin</span><span data-l="de">vom Plugin ergänzt</span> <span class="g">●</span> Ghost Note <span class="h">■</span> <span data-l="en">hidden / silent</span><span data-l="de">ausgeblendet / stumm</span></div>
@@ -60,7 +61,7 @@
   // wie im Plugin: F = Kick um 2 weiter, nicht wenn 1 davor oder dort eine Kick liegt (mit Umlauf)
   function result(){
     const out = [];
-    const anyKick = kick.some(Boolean);
+    const anyKick = !kickMuted && kick.some(Boolean);   // stumme Kick: der Bass spielt deine eigenen Noten
     for (let s = 0; s < N; s++){
       const k = kick[s], k1 = kick[(s - 1 + N) % N], k2 = kick[(s - 2 + N) % N];
       if (!on || !anyKick){ out.push(bass[s] ? "b" : ""); continue; }
@@ -88,12 +89,11 @@
     const r = result();
     row(L("Plays", "Spielt"), r.map((v, i) => cell(v + (bassMuted && (v === "b" || v === "a") ? " mute" : "") + (i === pos ? " now" : ""), null, i, v === "g" ? "●" : "")));
     const st = document.getElementById("bfstate");
-    st.textContent = kickMuted ? (bassMuted ? L("kick + bass muted", "Kick + Bass stumm") : linkPending ? L("bass mutes after its next note…", "Bass verstummt nach seinem nächsten Ton …") : L("kick muted, bass plays on", "Kick stumm, Bass spielt weiter")) : "";
+    st.textContent = kickMuted ? (bassMuted ? L("kick + bass muted", "Kick + Bass stumm") : linkPending ? L("bass mutes after its next note…", "Bass verstummt nach seinem nächsten Ton …") : L("kick muted, bass plays your own notes", "Kick stumm, Bass spielt deine eigenen Noten")) : "";
   }
   document.getElementById("bfon").onchange = e => { on = e.target.checked; draw(); };
   document.getElementById("bfpre").onchange = e => load(+e.target.value);
-  let link = true;
-  document.getElementById("bflink").onchange = e => { link = e.target.checked; };
+  const link = false;   // Legacy nimmt den Bass beim Muten nicht mit
   document.getElementById("bfmk").onclick = () => {
     if (kickMuted){ kickMuted = false; bassMuted = false; linkPending = false; }
     else { kickMuted = true; linkPending = link; }
@@ -123,7 +123,7 @@
     while (nextT < ac.currentTime + 0.12){
       const s = step % N, r = result();
       if (kick[s] && !kickMuted) kickAt(nextT);
-      if (kick[s] && on) stopBass(nextT);   // Ghost Note (Velocity 1) im Bass schneidet den Ton, MONO 2
+      if (kick[s] && on && !kickMuted) stopBass(nextT);   // Ghost Note (Velocity 1) im Bass schneidet den Ton, MONO 2
       const plays = r[s] === "b" || r[s] === "a";
       if (plays && !bassMuted){
         bassAt(nextT);
@@ -146,7 +146,7 @@
     <dt>CUT</dt><dd><span data-l="en">On every kick step the plugin writes a ghost note (velocity 1) into the bass. It cuts the bass note that is ringing.</span><span data-l="de">Auf jeden Kick-Step schreibt das Plugin eine Ghost Note (Velocity 1) in den Bass. Sie schneidet den Basston ab, der gerade klingt.</span></dd>
     <dt>KICK FIRST</dt><dd><span data-l="en">A bass note on the same step as a kick is silenced.</span><span data-l="de">Eine Bassnote auf demselben Step wie eine Kick wird stumm.</span></dd>
     <dt>FOLLOW</dt><dd><span data-l="en">The bass plays 2 steps after each kick, also behind kick rolls and triplets.</span><span data-l="de">Der Bass spielt 2 Steps nach jeder Kick, auch hinter Kickrolls und Triolen.</span></dd>
-    <dt>KICK MUTES BASS</dt><dd><span data-l="en">Muting the kick also mutes its bass after its next note, so the last note rings out. Unmuting brings both back.</span><span data-l="de">Muten der Kick schaltet auch ihren Bass nach seinem nächsten Ton stumm, der letzte Ton klingt also aus. Entmuten holt beide zurück.</span></dd>
+    <dt>MUTE</dt><dd><span data-l="en">Mute the kick and the bass plays on with your own notes. Muting both with one pad is a feature of the 1.5 version.</span><span data-l="de">Mutest du die Kick, spielt der Bass mit deinen eigenen Noten weiter. Beide mit einem Pad muten geht nur in der 1.5-Version.</span></dd>
   </dl>
   <h2><span data-l="en">Setup</span><span data-l="de">Einrichten</span></h2>
   <div class="shotrow">
@@ -164,12 +164,11 @@
   <p data-l="de">Beispiel: Kick CUT 1, Bass CUT BY 1. Der Bass wird auf MONO 2 gestellt, damit die Ghost Note ihn abschneiden kann. Die Einstellungen bleiben für die letzten 6 Patterns erhalten.</p>
   <h2><span data-l="en">Menu</span><span data-l="de">Menü</span></h2>
   <dl class="legend">
-    <dt>BASS FOLLOW ON</dt><dd><span data-l="en">The whole plugin. Off removes the ghost notes and restores all bass notes. Turn it off before WRITE, or the changes are saved.</span><span data-l="de">Das ganze Plugin. Aus entfernt die Ghost Notes und stellt alle Bassnoten wieder her. Vor WRITE ausschalten, sonst werden die Änderungen gespeichert.</span></dd>
-    <dt>KICK MUTES BASS</dt><dd><span data-l="en">1 = muting the kick takes its bass along. 0 = kick and bass on their own.</span><span data-l="de">1 = Muten der Kick nimmt ihren Bass mit. 0 = Kick und Bass einzeln.</span></dd>
+    <dt>BASS FOLLOW ON</dt><dd><span data-l="en">The whole plugin. Off removes the ghost notes and restores all bass notes. WRITE always saves your own notes: the plugin puts them back, passes WRITE on and starts again about 2 seconds after you confirm.</span><span data-l="de">Das ganze Plugin. Aus entfernt die Ghost Notes und stellt alle Bassnoten wieder her. WRITE speichert immer deine eigenen Noten: Das Plugin stellt sie zurück, gibt WRITE weiter und macht etwa 2 Sekunden nach dem Bestätigen weiter.</span></dd>
   </dl>
   <h2><span data-l="en">On BLECHTRIBE 1.5?</span><span data-l="de">Auf BLECHTRIBE 1.5?</span></h2>
-  <p data-l="en">On 1.5 use <a href="bass-follow.html">Bass Follow 2.6</a>: it uses the cut groups of the firmware, needs no ghost notes and no MONO 2, and the kick pad mutes the kick alone (hold TAP to take the bass along).</p>
-  <p data-l="de">Auf der 1.5 nimm <a href="bass-follow.html">Bass Follow 2.6</a>: Es nutzt die Cut Groups der Firmware, braucht keine Ghost Notes und kein MONO 2, und das Kick-Pad mutet nur die Kick (TAP halten nimmt den Bass mit).</p>
+  <p data-l="en">On 1.5 use <a href="bass-follow.html">Bass Follow 2.7.1</a>: it uses the cut groups of the firmware, needs no ghost notes and no MONO 2, and the kick pad mutes the kick alone (hold TAP to take the bass along).</p>
+  <p data-l="de">Auf der 1.5 nimm <a href="bass-follow.html">Bass Follow 2.7.1</a>: Es nutzt die Cut Groups der Firmware, braucht keine Ghost Notes und kein MONO 2, und das Kick-Pad mutet nur die Kick (TAP halten nimmt den Bass mit).</p>
   <div class="dl"><a class=main data-file="plugins/1.4.x/Bass_Follow_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/bass_follow_legacy.js">.js</a></div>
   <p class="hint" data-l="en">Pictures: the real plugin, drawn in the BLECHTRIBE simulator with a test signal. On the device it looks the same, the numbers are your own.</p>
   <p class="hint" data-l="de">Bilder: das echte Plugin, gezeichnet im BLECHTRIBE-Simulator mit Testsignal. Auf dem Gerät sieht es genauso aus, nur mit deinen Werten.</p>
