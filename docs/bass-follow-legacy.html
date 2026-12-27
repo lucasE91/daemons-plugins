@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bass Follow Legacy · Dämon's Plugins</title>
+<meta name="description" content="Bass Follow Legacy for BLECHTRIBE 1.4.x: own cut groups with ghost notes, the bass follows the kick.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<nav>
+  <a class="brand" href="index.html">Dämon's Plugins</a>
+  <a class="tab" href="envelopes.html">Envelopes</a>
+  <a class="tab" href="spectrum.html">Spectrum</a>
+  <a class="tab" href="bass-follow.html">Bass Follow</a>
+  <a class="tab bug" href="index.html#bug"><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></a>
+  <button type="button" id="l-en" aria-pressed="true">EN</button><button type="button" id="l-de" aria-pressed="false">DE</button>
+</nav>
+<main class="page">
+  <a class="back" href="index.html"><span data-l="en">← All plugins</span><span data-l="de">← Alle Plugins</span></a>
+  <h1>Bass Follow Legacy <small>2.6</small> <span class="tag stable">BLECHTRIBE 1.4.x</span></h1>
+  <p data-l="en">Brings cut groups to BLECHTRIBE 1.4.x, which has no CUT / CUT BY in the Part menu. The kick cuts the bass, the bass follows kick rolls and triplets, and muting the kick can take its bass along.</p>
+  <p data-l="de">Bringt Cut Groups auf BLECHTRIBE 1.4.x, das noch kein CUT / CUT BY im Part-Menü hat. Die Kick schneidet den Bass, der Bass folgt Kickrolls und Triolen, und das Muten der Kick kann ihren Bass mitnehmen.</p>
+  <p data-l="en"><b>Why:</b> kick and bass at the same time sound muddy. On 1.4 nothing cuts the bass by itself, this plugin does it with ghost notes.</p>
+  <p data-l="de"><b>Wozu:</b> Kick und Bass gleichzeitig klingen matschig. Auf der 1.4 schneidet nichts den Bass von selbst, dieses Plugin macht es mit Ghost Notes.</p>
+  <h2><span data-l="en">Try it</span><span data-l="de">Ausprobieren</span></h2>
+  <div class="diagram bfsim" id="bfsim" data-legacy="1">
+    <div class="bfbar">
+      <button type="button" id="bfplay">▶ <span data-l="en">Play</span><span data-l="de">Abspielen</span></button>
+      <label class="bfsw"><input type="checkbox" id="bfon" checked> <span>BASS FOLLOW ON</span></label>
+      <select id="bfpre" aria-label="Pattern">
+        <option value="0">4/4</option><option value="1">Roll</option><option value="2">Offbeat</option><option value="3">Broken</option>
+      </select>
+    </div>
+    <div class="bfgrid" id="bfgrid"></div>
+    <div class="bfbar">
+      <button type="button" id="bfmk"><span data-l="en">Mute kick</span><span data-l="de">Kick muten</span></button>
+      <label class="bfsw"><input type="checkbox" id="bflink" checked> <span>KICK MUTES BASS</span></label>
+      <span class="bfstate" id="bfstate"></span>
+    </div>
+    <div class="bfkey"><span class="k">■</span> Kick <span class="b">■</span> <span data-l="en">bass plays</span><span data-l="de">Bass spielt</span> <span class="a">■</span> <span data-l="en">added by the plugin</span><span data-l="de">vom Plugin ergänzt</span> <span class="g">●</span> Ghost Note <span class="h">■</span> <span data-l="en">hidden / silent</span><span data-l="de">ausgeblendet / stumm</span></div>
+  </div>
+  <p class="hint" data-l="en">Tap the steps of <b>Kick</b> and <b>Your bass</b>. The row <b>Plays</b> shows what comes out. The dots are the ghost notes that cut the bass. Switch BASS FOLLOW ON off: without the plugin nothing cuts the bass on 1.4. Press Play to hear it (sound from your browser, simplified).</p>
+  <p class="hint" data-l="de">Tippe die Steps bei <b>Kick</b> und <b>Dein Bass</b> an. Die Reihe <b>Spielt</b> zeigt, was rauskommt. Die Punkte sind die Ghost Notes, die den Bass abschneiden. Schalte BASS FOLLOW ON aus: Ohne Plugin schneidet auf der 1.4 nichts den Bass. Mit Abspielen hörst du es (Klang aus dem Browser, vereinfacht).</p>
+<script>
+(() => {
+  const N = 16;
+  const PRE = [
+    ["X...X...X...X...", "..B...B...B...B."],
+    ["X...X...X...XX..", "..B.B.B...B...B."],
+    ["X...X...X...X...", "B.B.B.B.B.B.B.B."],
+    ["X..X..X...X..X..", "..B.B..BB...B..B"]];
+  let kick = [], bass = [], on = true, kickMuted = false, bassMuted = false, linkPending = false;
+  const g = document.getElementById("bfgrid");
+  const L = (en, de) => document.documentElement.lang === "de" ? de : en;
+  function load(i){ kick = [...PRE[i][0]].map(c => c === "X"); bass = [...PRE[i][1]].map(c => c === "B"); draw(); }
+  // wie im Plugin: F = Kick um 2 weiter, nicht wenn 1 davor oder dort eine Kick liegt (mit Umlauf)
+  function result(){
+    const out = [];
+    const anyKick = kick.some(Boolean);
+    for (let s = 0; s < N; s++){
+      const k = kick[s], k1 = kick[(s - 1 + N) % N], k2 = kick[(s - 2 + N) % N];
+      if (!on || !anyKick){ out.push(bass[s] ? "b" : ""); continue; }
+      const f = k2 && !k1 && !k;
+      if (f) out.push(bass[s] ? "b" : "a");
+      else if (k) out.push("g");
+      else out.push(bass[s] ? "h" : "");
+    }
+    return out;
+  }
+  function cell(cls, click, i, lab){
+    const d = document.createElement("button"); d.type = "button"; d.className = "c " + cls; d.dataset.i = i;
+    if (lab) d.textContent = lab;
+    if (click) d.onclick = click; else d.tabIndex = -1;
+    return d;
+  }
+  let pos = -1;
+  function draw(){
+    g.innerHTML = "";
+    const row = (name, cells) => { const r = document.createElement("div"); r.className = "r"; const n = document.createElement("span"); n.className = "n"; n.textContent = name; r.append(n, ...cells); g.append(r); };
+    const num = []; for (let i = 0; i < N; i++){ const c = cell("num" + (i === pos ? " now" : ""), null, i, i + 1); num.push(c); }
+    row("", num);
+    row("Kick", kick.map((v, i) => cell((v ? "k" : "") + (kickMuted && v ? " mute" : "") + (i === pos ? " now" : ""), () => { kick[i] = !kick[i]; draw(); }, i)));
+    row(L("Your bass", "Dein Bass"), bass.map((v, i) => cell((v ? "b" : "") + (i === pos ? " now" : ""), () => { bass[i] = !bass[i]; draw(); }, i)));
+    const r = result();
+    row(L("Plays", "Spielt"), r.map((v, i) => cell(v + (bassMuted && (v === "b" || v === "a") ? " mute" : "") + (i === pos ? " now" : ""), null, i, v === "g" ? "●" : "")));
+    const st = document.getElementById("bfstate");
+    st.textContent = kickMuted ? (bassMuted ? L("kick + bass muted", "Kick + Bass stumm") : linkPending ? L("bass mutes after its next note…", "Bass verstummt nach seinem nächsten Ton …") : L("kick muted, bass plays on", "Kick stumm, Bass spielt weiter")) : "";
+  }
+  document.getElementById("bfon").onchange = e => { on = e.target.checked; draw(); };
+  document.getElementById("bfpre").onchange = e => load(+e.target.value);
+  let link = true;
+  document.getElementById("bflink").onchange = e => { link = e.target.checked; };
+  document.getElementById("bfmk").onclick = () => {
+    if (kickMuted){ kickMuted = false; bassMuted = false; linkPending = false; }
+    else { kickMuted = true; linkPending = link; }
+    draw();
+  };
+  new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+
+  // Klang: einfache Kick und Bass aus dem Browser
+  let ac = null, timer = null, nextT = 0, step = 0, bassVoice = null;
+  const BPM = 128, SPS = 60 / BPM / 4;
+  function kickAt(t){
+    const o = ac.createOscillator(), v = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+    v.gain.setValueAtTime(0.9, t); v.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+    o.connect(v).connect(ac.destination); o.start(t); o.stop(t + 0.4);
+  }
+  function stopBass(t){ if (bassVoice){ bassVoice.g.gain.cancelScheduledValues(t); bassVoice.g.gain.setTargetAtTime(0, t, 0.008); bassVoice.o.stop(t + 0.1); bassVoice = null; } }
+  function bassAt(t){
+    stopBass(t);
+    const o = ac.createOscillator(), f = ac.createBiquadFilter(), v = ac.createGain();
+    o.type = "sawtooth"; o.frequency.value = 55; f.type = "lowpass"; f.frequency.value = 420; f.Q.value = 4;
+    v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(0.35, t + 0.01); v.gain.exponentialRampToValueAtTime(0.12, t + 0.5);
+    o.connect(f).connect(v).connect(ac.destination); o.start(t);
+    bassVoice = { o, g: v };
+  }
+  function tick(){
+    while (nextT < ac.currentTime + 0.12){
+      const s = step % N, r = result();
+      if (kick[s] && !kickMuted) kickAt(nextT);
+      if (kick[s] && on) stopBass(nextT);   // Ghost Note (Velocity 1) im Bass schneidet den Ton, MONO 2
+      const plays = r[s] === "b" || r[s] === "a";
+      if (plays && !bassMuted){
+        bassAt(nextT);
+        if (linkPending){ linkPending = false; bassMuted = true; }   // nach seinem nächsten Ton
+      }
+      const here = s; setTimeout(() => { pos = here; draw(); }, Math.max(0, (nextT - ac.currentTime) * 1000));
+      nextT += SPS; step++;
+    }
+  }
+  document.getElementById("bfplay").onclick = e => {
+    if (timer){ clearInterval(timer); timer = null; if (bassVoice) stopBass(ac.currentTime); pos = -1; draw(); e.currentTarget.firstChild.textContent = "▶ "; return; }
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
+    nextT = ac.currentTime + 0.05; step = 0; timer = setInterval(tick, 25); e.currentTarget.firstChild.textContent = "■ ";
+  };
+  document.getElementById("bfpre").value = "1";
+  load(1);
+})();
+</script>
+  <dl class="legend">
+    <dt>CUT</dt><dd><span data-l="en">On every kick step the plugin writes a ghost note (velocity 1) into the bass. It cuts the bass note that is ringing.</span><span data-l="de">Auf jeden Kick-Step schreibt das Plugin eine Ghost Note (Velocity 1) in den Bass. Sie schneidet den Basston ab, der gerade klingt.</span></dd>
+    <dt>KICK FIRST</dt><dd><span data-l="en">A bass note on the same step as a kick is silenced.</span><span data-l="de">Eine Bassnote auf demselben Step wie eine Kick wird stumm.</span></dd>
+    <dt>FOLLOW</dt><dd><span data-l="en">The bass plays 2 steps after each kick, also behind kick rolls and triplets.</span><span data-l="de">Der Bass spielt 2 Steps nach jeder Kick, auch hinter Kickrolls und Triolen.</span></dd>
+    <dt>KICK MUTES BASS</dt><dd><span data-l="en">Muting the kick also mutes its bass after its next note, so the last note rings out. Unmuting brings both back.</span><span data-l="de">Muten der Kick schaltet auch ihren Bass nach seinem nächsten Ton stumm, der letzte Ton klingt also aus. Entmuten holt beide zurück.</span></dd>
+  </dl>
+  <h2><span data-l="en">Setup</span><span data-l="de">Einrichten</span></h2>
+  <div class="shotrow">
+    <figure><img src="assets/shots/leg_bf_setup.png" alt="Bass Follow Legacy setup, kick"><figcaption><span data-l="en">Part 1 (kick): CUT 1.</span><span data-l="de">Part 1 (Kick): CUT 1.</span></figcaption></figure>
+    <figure><img src="assets/shots/leg_bf_setup2.png" alt="Bass Follow Legacy setup, bass"><figcaption><span data-l="en">Part 2 (bass): CUT BY 1.</span><span data-l="de">Part 2 (Bass): CUT BY 1.</span></figcaption></figure>
+  </div>
+  <dl class="legend">
+    <dt>SHIFT + MFX HOLD</dt><dd><span data-l="en">Opens the setup with the selected part.</span><span data-l="de">Öffnet die Einstellung mit dem gewählten Part.</span></dd>
+    <dt>Pad</dt><dd><span data-l="en">Selects the part.</span><span data-l="de">Wählt den Part.</span></dd>
+    <dt>EDIT ‹ ›</dt><dd><span data-l="en">Sets the group (1 to 3, – = none).</span><span data-l="de">Stellt die Gruppe ein (1 bis 3, – = keine).</span></dd>
+    <dt>MFX HOLD</dt><dd><span data-l="en">Switches between CUT and CUT BY.</span><span data-l="de">Schaltet zwischen CUT und CUT BY um.</span></dd>
+    <dt>EXIT</dt><dd><span data-l="en">Done.</span><span data-l="de">Fertig.</span></dd>
+  </dl>
+  <p data-l="en">Example: kick CUT 1, bass CUT BY 1. The bass is set to MONO 2, so the ghost note can cut it. The settings are kept for the last 6 patterns.</p>
+  <p data-l="de">Beispiel: Kick CUT 1, Bass CUT BY 1. Der Bass wird auf MONO 2 gestellt, damit die Ghost Note ihn abschneiden kann. Die Einstellungen bleiben für die letzten 6 Patterns erhalten.</p>
+  <h2><span data-l="en">Menu</span><span data-l="de">Menü</span></h2>
+  <dl class="legend">
+    <dt>BASS FOLLOW ON</dt><dd><span data-l="en">The whole plugin. Off removes the ghost notes and restores all bass notes. Turn it off before WRITE, or the changes are saved.</span><span data-l="de">Das ganze Plugin. Aus entfernt die Ghost Notes und stellt alle Bassnoten wieder her. Vor WRITE ausschalten, sonst werden die Änderungen gespeichert.</span></dd>
+    <dt>KICK MUTES BASS</dt><dd><span data-l="en">1 = muting the kick takes its bass along. 0 = kick and bass on their own.</span><span data-l="de">1 = Muten der Kick nimmt ihren Bass mit. 0 = Kick und Bass einzeln.</span></dd>
+  </dl>
+  <h2><span data-l="en">On BLECHTRIBE 1.5?</span><span data-l="de">Auf BLECHTRIBE 1.5?</span></h2>
+  <p data-l="en">On 1.5 use <a href="bass-follow.html">Bass Follow 2.6</a>: it uses the cut groups of the firmware, needs no ghost notes and no MONO 2, and the kick pad mutes the kick alone (hold TAP to take the bass along).</p>
+  <p data-l="de">Auf der 1.5 nimm <a href="bass-follow.html">Bass Follow 2.6</a>: Es nutzt die Cut Groups der Firmware, braucht keine Ghost Notes und kein MONO 2, und das Kick-Pad mutet nur die Kick (TAP halten nimmt den Bass mit).</p>
+  <div class="dl"><a class=main data-file="plugins/1.4.x/Bass_Follow_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/bass_follow_legacy.js">.js</a></div>
+  <p class="hint" data-l="en">Pictures: the real plugin, drawn in the BLECHTRIBE simulator with a test signal. On the device it looks the same, the numbers are your own.</p>
+  <p class="hint" data-l="de">Bilder: das echte Plugin, gezeichnet im BLECHTRIBE-Simulator mit Testsignal. Auf dem Gerät sieht es genauso aus, nur mit deinen Werten.</p>
+</main>
+<footer><a href="index.html">Dämon's Plugins</a> · <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE by Kuhler Buhler</a></footer>
+<script>
+const REPO = "lucasE91/daemons-plugins", BRANCH = "main";
+document.querySelectorAll("[data-file]").forEach(a => { a.href = `https://github.com/${REPO}/raw/${BRANCH}/${a.dataset.file}`; });
+document.querySelectorAll("[data-src]").forEach(a => { a.href = `https://github.com/${REPO}/blob/${BRANCH}/${a.dataset.src}`; });
+function setLang(l){
+  document.documentElement.lang = l;
+  document.getElementById("l-en").setAttribute("aria-pressed", l === "en");
+  document.getElementById("l-de").setAttribute("aria-pressed", l === "de");
+  try { localStorage.setItem("lang", l); } catch (e) {}
+}
+document.getElementById("l-en").onclick = () => setLang("en");
+document.getElementById("l-de").onclick = () => setLang("de");
+let start = "en";
+try { start = localStorage.getItem("lang") || (navigator.language || "").slice(0, 2); } catch (e) {}
+setLang(start === "de" ? "de" : "en");
+</script>
+</body>
+</html>

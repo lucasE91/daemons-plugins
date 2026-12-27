@@ -112,3 +112,26 @@ table.cmp td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:cent
 table.cmp td:first-child{text-align:left}
 table.cmp td.y{color:var(--green);font-weight:600}
 table.cmp td.n{color:var(--muted)}
+.bfsim{display:flex;flex-direction:column;gap:12px}
+.bfbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bfbar button,.bfbar select{font:600 13px var(--mono);background:var(--card-hi);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+.bfbar button:hover{border-color:var(--red)}
+#bfplay{background:var(--red);border-color:var(--red);color:#fff}
+.bfsw{font:600 12.5px var(--mono);display:flex;gap:6px;align-items:center;cursor:pointer}
+.bfsw input{accent-color:var(--red);width:18px;height:18px}
+.bfstate{font:500 12.5px var(--mono);color:var(--amber)}
+.bfgrid{display:flex;flex-direction:column;gap:4px;overflow-x:auto}
+.bfgrid .r{display:grid;grid-template-columns:46px repeat(16,minmax(0,1fr));gap:2px;align-items:center}
+.bfgrid .n{font:600 10.5px var(--mono);color:var(--muted);line-height:1.1}
+.bfgrid .c{height:26px;min-width:0;border-radius:4px;border:1px solid var(--line);background:#262224;padding:0;cursor:pointer}
+.bfgrid .c.num{height:14px;background:none;border:none;font:500 8.5px var(--mono);color:var(--muted);cursor:default}
+.bfgrid .c.k{background:var(--red)}
+.bfgrid .c.b{background:var(--amber)}
+.bfgrid .c.a{background:var(--amber);box-shadow:inset 0 0 0 3px var(--green)}
+.bfgrid .c.h{background:repeating-linear-gradient(135deg,#5a3a2a 0 4px,#262224 4px 8px)}
+.bfgrid .c.mute{opacity:.3}
+.bfgrid .c.now{outline:2px solid #fff;outline-offset:-1px}
+.bfgrid .c.num.now{color:#fff;outline:none}
+.bfkey{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.bfkey .k{color:var(--red)} .bfkey .b{color:var(--amber)} .bfkey .a{color:var(--amber);text-shadow:0 0 0 var(--green);outline:2px solid var(--green);outline-offset:-2px;line-height:1} .bfkey .h{color:#5a3a2a}
+.bfgrid .c.g{background:#262224;color:var(--muted);font:600 11px var(--mono)} .bfkey .g{color:var(--muted)}
