@@ -1,4 +1,4 @@
-// SPECTRUM v1.4 by lucasE91
+// SPECTRUM v1.5 by lucasE91
 //
 // Turns the main screen into a live spectrum analyzer: 32 bars from bass (left) to highs (right) over a scale (100 Hz, 1 kHz, 10 kHz).
 //
@@ -48,6 +48,7 @@ let menuSens = 0;
 let menuRet = 0;
 
 let owned = 0;
+let justLet = 0;               // Display in genau diesem Frame freigegeben: gleichzeitig gedrueckte Tasten fehlen der Firmware noch
 let quietUntil = 0;
 let fcount = 0;
 let capSrc = 0;
@@ -102,6 +103,7 @@ function fresh() {
 }
 
 function letGo(pause) {
+  if (owned == 1) { justLet = 1; }
   stopCapture();
   if (owned == 1) { korg.display.release(); }
   owned = 0;
@@ -275,7 +277,7 @@ function passThrough(key) {
 }
 
 korg.onEvent("buttonPress", (key) => {
-  let had = owned;
+  let had = owned | justLet;
   if (key == korg.key.PLAY) { return; }
   if (key == korg.key.STOP) { return; }
   // PART< / PART>: Spektrum bleibt, Taste geht an die Firmware, CH springt mit
@@ -309,6 +311,7 @@ korg.onEvent("close", () => {
 });
 
 korg.onEvent("frame", () => {
+  justLet = 0;
   fcount += 1;
   if (on == 0) {
     if (owned == 1) { letGo(0); }

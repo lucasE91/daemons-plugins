@@ -1,4 +1,4 @@
-// ENVELOPES v3.5 by lucasE91
+// ENVELOPES v3.6 by lucasE91
 //
 // Shows a picture of what you are turning: amp envelope, filter and modulation of the selected part. Version 3 also listens to the real sound of the part.
 //
@@ -58,6 +58,7 @@ const WIDTH = 124;
 
 // ---------- Zustand ----------
 let showing = 0;
+let justTook = 0;              // Display in genau diesem Frame genommen: gleichzeitig gedrueckte Tasten hat die Firmware schon
 let owned = 0;                 // haben wir das Display wirklich (take() == 1)?
 let until = 0;
 let view = 0;             // 0 = Huellkurve, 1 = Filter, 2 = Modulation
@@ -634,6 +635,7 @@ function isqrt(v) {
 function sampleLen(p) {
   let slot = korg.parts[p].sample;
   if (slot < 0) { return -1; }
+  if (slot > 997) { return -1; }     // mehr Plaetze kennt sampleInfo nicht, sonst wird das Plugin abgeschaltet
   let rate = korg.read.sampleInfo(slot, 7);
   let len = korg.read.sampleInfo(slot, 5);
   let st = korg.read.sampleInfo(slot, 4);
@@ -993,6 +995,7 @@ function popup(v) {
     // take() kann scheitern, solange das Wertefenster der Firmware offen ist.
     // Dann versucht es der Frame-Handler jeden Frame neu (statt aufzugeben).
     owned = korg.display.take();   // klappt nicht immer sofort (z. B. Wertefenster der Firmware offen)
+    justTook = owned;
     showing = 1;
     drawnView = -1;
   }
@@ -1070,6 +1073,7 @@ korg.onEvent("buttonPress", (key) => {
   lastKey = key;
   if (showing == 1) {
     let had = owned;
+    if (justTook == 1) { had = 0; }
     if (owned == 1) { korg.display.release(); }
     owned = 0;
     showing = 0;
@@ -1203,6 +1207,7 @@ korg.onEvent("step", (st) => {
 });
 
 korg.onEvent("frame", () => {
+  justTook = 0;
   fcount += 1;
   stepRan = 0;
   if (showing == 1) {

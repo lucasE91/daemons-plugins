@@ -45,8 +45,8 @@ Ordner: [`plugins/1.4.x`](plugins/1.4.x)
 
 | Plugin | Was es macht | BLECH-Menü |
 |---|---|---|
-| **Envelopes Legacy 2.0** | Zeichnet die Amp-Hüllkurve, die Filterkurve oder die Modulation des gewählten Parts, während du am Regler drehst. Mit Zeiten in ms und Frequenzen in Hz. | AMP ON, FILTER ON, MOD ON |
-| **Bass Follow Legacy 2.7.1** | Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Für Offbeat-Bass gemacht, nichts für 16tel- oder Acid-Linien. Einstellen: SHIFT halten und MFX HOLD drücken. | BASS FOLLOW ON |
+| **Envelopes Legacy 2.1** | Zeichnet die Amp-Hüllkurve, die Filterkurve oder die Modulation des gewählten Parts, während du am Regler drehst. Mit Zeiten in ms und Frequenzen in Hz. | AMP ON, FILTER ON, MOD ON |
+| **Bass Follow Legacy 2.8** | Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Für Offbeat-Bass gemacht, nichts für 16tel- oder Acid-Linien. Einstellen: SHIFT halten und MFX HOLD drücken. | BASS FOLLOW ON |
 
 ## Preview-Plugins für BLECHTRIBE 1.5 Beta
 
@@ -54,9 +54,9 @@ Ordner: [`plugins/1.5-preview`](plugins/1.5-preview) · ⚠️ Beta, kann Fehler
 
 | Plugin | Was es macht | BLECH-Menü |
 |---|---|---|
-| **Envelopes 3.5** | Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet. Im MOD-Bild läuft bei jeder Note ein Punkt über die Kurve. | AMP ON, FILTER ON, MOD ON |
-| **Spectrum 1.4** | Macht den Hauptbildschirm zum Live-Spektrum: 32 Balken über einer Skala mit 100 Hz, 1 kHz und 10 kHz. Infozeile mit Pattern, Tempo, Master-Effekt, dem angezeigten Part (CH), Pegelmesser und Clip-Anzeige. Folgt dem gewählten Part, auch mit PART< / PART>. Macht Platz, solange du drehst oder eine Taste drückst. Die ganze Summe als Quelle kommt mit der nächsten Beta. Audio-Analyse: Luigis Dienst aus Spettro. | SPECTRUM ON, SPEC SOURCE, SPEC SENS, SPEC RETURN |
-| **Bass Follow 2.7.1** | Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit. | BASS FOLLOW ON, KICK MUTES BASS |
+| **Envelopes 3.6** | Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet. Im MOD-Bild läuft bei jeder Note ein Punkt über die Kurve. | AMP ON, FILTER ON, MOD ON |
+| **Spectrum 1.5** | Macht den Hauptbildschirm zum Live-Spektrum: 32 Balken über einer Skala mit 100 Hz, 1 kHz und 10 kHz. Infozeile mit Pattern, Tempo, Master-Effekt, dem angezeigten Part (CH), Pegelmesser und Clip-Anzeige. Folgt dem gewählten Part, auch mit PART< / PART>. Macht Platz, solange du drehst oder eine Taste drückst. Die ganze Summe als Quelle kommt mit der nächsten Beta. Audio-Analyse: Luigis Dienst aus Spettro. | SPECTRUM ON, SPEC SOURCE, SPEC SENS, SPEC RETURN |
+| **Bass Follow 2.8** | Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit. | BASS FOLLOW ON, KICK MUTES BASS |
 
 ## Preview-Effekte
 
@@ -83,7 +83,7 @@ Du kannst die `.js`-Datei auch in Kuhlers GELUMPE-App (Plugins) öffnen und selb
 
 ## Gut zu wissen
 
-- **Bass Follow 2.7.1 und WRITE:** Gespeichert werden immer deine eigenen Noten. Noch auf 2.6? Dann vor WRITE und vor dem Patternwechsel ausschalten, oder aktualisieren.
+- **Bass Follow und WRITE:** Gespeichert werden immer deine eigenen Noten.
 - Lass nie ein Legacy-Plugin zusammen mit seiner 1.5-Version laufen.
 - Bass Follow Legacy merkt sich seine Cut Groups für die letzten 6 Patterns.
 - Envelopes liest nur und ändert nie deine Patterns.

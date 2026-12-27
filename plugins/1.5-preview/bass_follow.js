@@ -1,4 +1,4 @@
-// BASS FOLLOW v2.7.1 by lucasE91
+// BASS FOLLOW v2.8 by lucasE91
 //
 // Makes basslines play nicely with the CUT / CUT BY groups of BLECHTRIBE 1.5.
 //
@@ -59,6 +59,7 @@ const groupMask = new Array(34);  // je Gruppe 0..16: an welchen Steps sie schne
 const origNote = new Array(1024); // Tonhöhe versteckter eigener Noten (FOLLOW)
 const hidden = new Array(1024);   // 1 = eigene Note gerade ausgeblendet (FOLLOW), Daten in orig*
 const followMask = new Array(34); // je Gruppe: wo der Bass bei FOLLOW hingehört (Bits)
+const prev = new Array(1024);     // was auf einem leeren Step stand, bevor das Plugin ihn benutzt hat
 const st = new Array(1024);       // was das Plugin auf dem Step gemacht hat, siehe checkStep
 const used = new Array(16);       // 1 = in diesem Part hat das Plugin etwas verändert
 const origVel = new Array(1024);  // Velocity eigener Noten, die für eine Kick stumm sind
@@ -230,18 +231,49 @@ function isFollowGate(gt) {
   return 0;
 }
 
+// v2.8: Ganze Steps schreiben, damit alle vier Töne eines Akkords erhalten bleiben (korg.seq.setStep kennt nur einen Ton)
+const rec = [0,0,0,1,0,0,0,0,0,0,0,0];
+function setRec(p, s, on, gate, vel) {
+  rec[0] = on; rec[1] = gate; rec[2] = vel;
+  rec[3] = 1;
+  if (s > 0) { if (korg.seq.getOn(p, s - 1) == 1) { if (korg.seq.getGate(p, s - 1) > 96) { rec[3] = 0; } } }   // hinter TIE kein neuer Anschlag
+  rec[4] = korg.seq.getNote(p, s, 0) + 1;
+  rec[5] = korg.seq.getNote(p, s, 1) + 1;
+  rec[6] = korg.seq.getNote(p, s, 2) + 1;
+  rec[7] = korg.seq.getNote(p, s, 3) + 1;
+  korg.seq.writeSteps(rec, p, s);
+  return 0;
+}
+// Leeren Step merken, bevor das Plugin dort etwas einsetzt, und später genau so zurückgeben
+function keepEmpty(p, s, i) {
+  prev[i] = (korg.seq.getNote(p, s, 0) + 1) | (korg.seq.getGate(p, s) << 8) | (korg.seq.getVelocity(p, s) << 16);
+  return 0;
+}
+function dropOwn(p, s, i) {
+  let v = prev[i];
+  rec[0] = 0; rec[1] = 96; rec[2] = 100; rec[3] = 1;
+  rec[4] = korg.seq.getNote(p, s, 0) + 1; rec[5] = 0; rec[6] = 0; rec[7] = 0;
+  if (v > 0) {
+    rec[4] = v & 255;
+    rec[1] = (v >> 8) & 255;
+    if (((v >> 16) & 255) > 1) { rec[2] = (v >> 16) & 255; }
+  }
+  korg.seq.writeSteps(rec, p, s);
+  prev[i] = 0;
+  st[i] = 0;
+  return 0;
+}
+
 function restoreOwn(p, s, i) {
   let v = origVel[i];
   if (v < 2) { v = 100; }
-  let nt = origNote[i];
-  if (hidden[i] == 0) { nt = korg.seq.getNote(p, s, 0); }
-  korg.seq.setStep(p, s, nt, v);
-  if (hidden[i] == 1) { korg.seq.setGate(p, s, origGate[i]); }
-  else { if (origGate[i] > 0) { korg.seq.setGate(p, s, origGate[i]); } }
-  st[i] = 0;
+  let g = origGate[i];
+  if (hidden[i] == 0) { if (g == 0) { g = korg.seq.getGate(p, s); } }
+  setRec(p, s, 1, g, v);
   origVel[i] = 0;
   origGate[i] = 0;
   hidden[i] = 0;
+  st[i] = 0;
   return 0;
 }
 
@@ -277,8 +309,7 @@ function hideOwn(p, s, i, nt) {
   hidden[i] = 1;
   used[p] = 1;
   st[i] = 0;
-  korg.seq.setStep(p, s, -1, 0);
-  korg.seq.setGate(p, s, MARK);
+  setRec(p, s, 0, MARK, origVel[i]);
   return 0;
 }
 
@@ -286,7 +317,7 @@ function hideOwn(p, s, i, nt) {
 function cleanStep(p, s, i) {
   checkStep(p, s, i);
   let k = st[i];
-  if (k >= 3) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; }
+  if (k >= 3) { if (hidden[i] == 1) { st[i] = 0; } else { dropOwn(p, s, i); } }
   if (k == 2) { restoreOwn(p, s, i); }
   if (hidden[i] == 1) { restoreOwn(p, s, i); }
   return 0;
@@ -301,7 +332,16 @@ function holdWrite(on) {
   if (on != writeHeld) { korg.keyHold(korg.key.WRITE, on); writeHeld = on; }
   return 0;
 }
+// v2.8: Zeigt die Korg gerade ihren Hauptbildschirm? (1 ja, 0 Fenster oder Menü offen)
+function onMain() {
+  if (korg.screen == 1) { return 1; }
+  return 0;
+}
+let mainAt = -1;               // Hauptbildschirm beim Druck auf WRITE?
+let cleanT = 0;                // Frames seit dem Druck
 function cleanTick() {
+  if (mainAt < 0) { mainAt = onMain(); }
+  cleanT += 1;
   let n = 0;
   let scan = 0;
   while (cleanAt < 1024) {
@@ -315,9 +355,13 @@ function cleanTick() {
     cleanAt += 1;
     scan += 1;
   }
+  if (cleanT < 5) { return 0; }
   saving = 2;
   pauseT = PAUSE;
   holdWrite(0);                // der nächste Druck (Bestätigen) geht direkt an die Firmware
+  // Hatte ein anderes Plugin (Envelopes, Spectrum) das Display, hat es WRITE schon weitergegeben:
+  // Das Fenster ist dann offen, ein zweites WRITE würde ungefragt speichern.
+  if (mainAt == 1) { if (onMain() == 0) { return 0; } }
   korg.pressKey(korg.key.WRITE);
   return 0;
 }
@@ -329,7 +373,7 @@ function savingFrame() {
 }
 function savingKey(key) {
   if (key == korg.key.WRITE) {
-    if (saving == 0) { if (writeHeld == 1) { saving = 1; cleanAt = 0; } }
+    if (saving == 0) { if (writeHeld == 1) { saving = 1; cleanAt = 0; cleanT = 0; mainAt = -1; } }
     else { if (saving == 2) { pauseT = 50; } }        // bestätigt: 2 s später weiter
   }
   if (key == korg.key.EXIT) { if (saving == 2) { pauseT = 8; } }
@@ -439,10 +483,11 @@ function syncPart(p, s0, s1) {
       } else {
         if (isFollowGate(gt) == 1) {
           // Folge-Note vom Plugin
+          if (st[i] != 3) { prev[i] = 0; }
           st[i] = 3;
           origNote[i] = nt;
-          if (want == 1) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; }
-          else { if (fm == 0) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; } else { if (fol == 0) { korg.seq.setStep(p, s, -1, 0); st[i] = 0; } } }
+          if (want == 1) { dropOwn(p, s, i); }
+          else { if (fm == 0) { dropOwn(p, s, i); } else { if (fol == 0) { dropOwn(p, s, i); } } }
         } else {
           // eigene Note
           if (nt >= 0) { syncNote = nt; }
@@ -461,9 +506,9 @@ function syncPart(p, s0, s1) {
             origGate[i] = 0;
             if (gt == 1) {
               origGate[i] = 1;
-              korg.seq.setGate(p, s, 2);  // sonst sähe sie aus wie eine Geisternote
+              gt = 2;                     // sonst sähe sie aus wie eine Geisternote
             }
-            korg.seq.setStep(p, s, nt, 1);
+            setRec(p, s, 1, gt, 1);
             origNote[i] = nt;
             st[i] = 2;
           } else {
@@ -492,8 +537,11 @@ function syncPart(p, s0, s1) {
           if (fm == 1) {
             if (fol == 1) {
               if (kickAt(g, (s + steps - 2) % steps) == 0) { restart = 1; return 0; }
+              if (kickAt(g, s) == 1) { restart = 1; return 0; }
+              if (kickAt(g, (s + steps - 1) % steps) == 1) { restart = 1; return 0; }
               // FOLLOW: hier gehört ein Bass hin -> Folge-Note mit Ton und Velocity der letzten eigenen Note
               if (syncNote < 0) { syncNote = lastNote(p); }
+              keepEmpty(p, s, i);
               korg.seq.setStep(p, s, syncNote, syncVel);
               origNote[i] = syncNote;
               st[i] = 3;

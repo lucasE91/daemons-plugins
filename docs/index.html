@@ -63,7 +63,7 @@ h2 .tag{font:600 11px var(--mono);padding:3px 8px;border-radius:4px;text-transfo
 .log h3 small{color:var(--muted);font-weight:400;margin-left:6px}
 .log ul{margin:0 0 18px;padding-left:18px}
 .log li{margin:4px 0}
-.log p{margin:0;color:var(--muted)}
+.log p{margin:0 0 8px;color:var(--muted)}
 .section-sub{color:var(--muted);margin:0 0 16px;font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:background .15s}
@@ -138,9 +138,9 @@ html[lang="de"] [data-l="de"]{display:revert}
   </div>
 
   <div class="note" id="news">
-    <h3><span data-l="en">New: Bass Follow 2.7.1 (27 Dec 2026)</span><span data-l="de">Neu: Bass Follow 2.7.1 (27.12.2026)</span></h3>
-    <p data-l="en"><b>Please update if you use 2.6.</b> Fixed: after a pattern change, bass notes could turn up in the new pattern. WRITE now always saves your own notes. <a href="#changelog">Changelog</a></p>
-    <p data-l="de"><b>Bitte aktualisieren, wenn du 2.6 nutzt.</b> Behoben: Nach einem Patternwechsel konnten Bassnoten im neuen Pattern auftauchen. WRITE speichert jetzt immer deine eigenen Noten. <a href="#changelog">Changelog</a></p>
+    <h3><span data-l="en">Downloaded before the evening of 27 Dec 2026?</span><span data-l="de">Vor dem Abend des 27.12.2026 geladen?</span></h3>
+    <p data-l="en">Please download your plugins once more. The current versions save your patterns more safely and work better together. <a href="#changelog">Changelog</a></p>
+    <p data-l="de">Lade deine Plugins bitte einmal neu. Die aktuellen Versionen speichern deine Patterns sicherer und laufen besser zusammen. <a href="#changelog">Changelog</a></p>
   </div>
 
   <div class="note">
@@ -155,7 +155,7 @@ html[lang="de"] [data-l="de"]{display:revert}
   <p class="section-sub"><span data-l="en">Tested on 1.4.11, run from 1.4.8 on.</span><span data-l="de">Getestet auf 1.4.11, laufen ab 1.4.8.</span></p>
   <div class="grid">
     <article class="card">
-      <h3><a href="envelopes-legacy.html">Envelopes Legacy <small>2.0</small></a></h3>
+      <h3><a href="envelopes-legacy.html">Envelopes Legacy <small>2.1</small></a></h3>
       <p data-l="en">Draws the amp envelope, the filter curve or the modulation of the selected part while you turn the knob. With times in ms and frequencies in Hz.</p>
       <p data-l="de">Zeichnet die Amp-Hüllkurve, die Filterkurve oder die Modulation des gewählten Parts, während du am Regler drehst. Mit Zeiten in ms und Frequenzen in Hz.</p>
       <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
@@ -163,7 +163,7 @@ html[lang="de"] [data-l="de"]{display:revert}
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Envelopes_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/envelopes_legacy.js">.js</a></div>
     </article>
     <article class="card">
-      <h3><a href="bass-follow-legacy.html">Bass Follow Legacy <small>2.7.1</small></a></h3>
+      <h3><a href="bass-follow-legacy.html">Bass Follow Legacy <small>2.8</small></a></h3>
       <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. Made for offbeat bass, not for 16th-note or acid lines. Setup: hold SHIFT and press MFX HOLD.</p>
       <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Für Offbeat-Bass gemacht, nichts für 16tel- oder Acid-Linien. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
       <div class="menu">BLECH: <code>BASS FOLLOW ON</code></div>
@@ -176,7 +176,7 @@ html[lang="de"] [data-l="de"]{display:revert}
   <p class="section-sub"><span data-l="en">Need the BLECHTRIBE 1.5 public beta.</span><span data-l="de">Brauchen die öffentliche Beta von BLECHTRIBE 1.5.</span></p>
   <div class="grid">
     <article class="card">
-      <h3><a href="envelopes.html">Envelopes <small>3.5</small></a></h3>
+      <h3><a href="envelopes.html">Envelopes <small>3.6</small></a></h3>
       <p data-l="en">Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends. In the MOD picture a marker runs along the curve with every note.</p>
       <p data-l="de">Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet. Im MOD-Bild läuft bei jeder Note ein Punkt über die Kurve.</p>
       <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
@@ -184,7 +184,7 @@ html[lang="de"] [data-l="de"]{display:revert}
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Envelopes.blech">.blech</a><a data-src="plugins/1.5-preview/envelopes.js">.js</a></div>
     </article>
     <article class="card" id="spectrum">
-      <h3><a href="spectrum.html">Spectrum <small>1.4</small></a></h3>
+      <h3><a href="spectrum.html">Spectrum <small>1.5</small></a></h3>
       <p data-l="en">Turns the main screen into a live spectrum analyzer: 32 bars over a 100 Hz / 1 kHz / 10 kHz scale. Info line with pattern, tempo, master effect, the part you see (CH), a level meter and a clip light. Follows the selected part, also with PART&lt; / PART&gt;. Steps aside while you turn a knob or press a key, then comes back. The whole mix as a source comes with the next BLECHTRIBE beta.</p>
       <p data-l="de">Macht den Hauptbildschirm zum Live-Spektrum: 32 Balken über einer Skala mit 100 Hz, 1 kHz und 10 kHz. Infozeile mit Pattern, Tempo, Master-Effekt, dem angezeigten Part (CH), Pegelmesser und Clip-Anzeige. Folgt dem gewählten Part, auch mit PART&lt; / PART&gt;. Macht beim Drehen oder bei einer Taste Platz und kommt danach zurück. Die ganze Summe als Quelle kommt mit der nächsten BLECHTRIBE-Beta.</p>
       <div class="menu">BLECH: <code>SPECTRUM ON</code> <code>SPEC SOURCE</code> <code>SPEC SENS</code> <code>SPEC RETURN</code></div>
@@ -192,7 +192,7 @@ html[lang="de"] [data-l="de"]{display:revert}
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Spectrum.blech">.blech</a><a data-src="plugins/1.5-preview/spectrum.js">.js</a></div>
     </article>
     <article class="card">
-      <h3><a href="bass-follow.html">Bass Follow <small>2.7.1</small></a></h3>
+      <h3><a href="bass-follow.html">Bass Follow <small>2.8</small></a></h3>
       <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. Made for offbeat bass, not for 16th-note or acid lines. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along.</p>
       <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Für Offbeat-Bass gemacht, nichts für 16tel- oder Acid-Linien. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit.</p>
       <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
@@ -244,8 +244,8 @@ html[lang="de"] [data-l="de"]{display:revert}
 
   <h2><span data-l="en">Good to know</span><span data-l="de">Gut zu wissen</span></h2>
   <ul class="tips">
-    <li data-l="en"><b>Bass Follow 2.7.1 and WRITE:</b> it always saves your own notes. Still on 2.6? Switch it off before WRITE and before you change the pattern, or update.</li>
-    <li data-l="de"><b>Bass Follow 2.7.1 und WRITE:</b> Gespeichert werden immer deine eigenen Noten. Noch auf 2.6? Dann vor WRITE und vor dem Patternwechsel ausschalten, oder aktualisieren.</li>
+    <li data-l="en"><b>Bass Follow and WRITE:</b> it always saves your own notes.</li>
+    <li data-l="de"><b>Bass Follow und WRITE:</b> Gespeichert werden immer deine eigenen Noten.</li>
     <li data-l="en">Never run a Legacy plugin together with its 1.5 version.</li>
     <li data-l="de">Lass nie ein Legacy-Plugin zusammen mit seiner 1.5-Version laufen.</li>
     <li data-l="en">Bass Follow Legacy keeps its cut groups for the last 6 patterns.</li>
@@ -257,23 +257,21 @@ html[lang="de"] [data-l="de"]{display:revert}
   </ul>
 
   <h2 id="changelog">Changelog</h2>
-  <p class="section-sub"><span data-l="en">What changed since the page went online.</span><span data-l="de">Was sich seit dem Start der Seite geändert hat.</span></p>
   <div class="log">
-    <h3>Bass Follow 2.7.1 · Bass Follow Legacy 2.7.1 <small>2026-12-27</small></h3>
+    <h3><span data-l="en">Launch update</span><span data-l="de">Update zum Start</span> <small>2026-12-27</small></h3>
+    <p>Bass Follow 2.8, Bass Follow Legacy 2.8, Envelopes 3.6, Envelopes Legacy 2.1, Spectrum 1.5</p>
     <ul data-l="en">
-      <li><b>Fixed:</b> after a pattern change, bass notes could turn up in the new pattern.</li>
-      <li><b>Fixed:</b> the plugin could change notes behind the end of the pattern and in parts without a cut group.</li>
-      <li><b>New:</b> WRITE always saves your own notes, you no longer have to switch the plugin off first.</li>
-      <li><b>Removed:</b> KICK MUTES BASS in the Legacy version. The 1.5 version keeps it.</li>
+      <li>Bass Follow: WRITE always asks first and saves your own notes, chords included. In 2.6 and 2.7 it could save changed notes, or save without asking.</li>
+      <li>Bass Follow: bass notes no longer carry over into the next pattern.</li>
+      <li>Bass Follow Legacy: KICK MUTES BASS is now only in the 1.5 version.</li>
+      <li>Envelopes and Spectrum: more reliable with keys pressed while turning a knob, and with sample 999.</li>
     </ul>
     <ul data-l="de">
-      <li><b>Behoben:</b> Nach einem Patternwechsel konnten Bassnoten im neuen Pattern auftauchen.</li>
-      <li><b>Behoben:</b> Das Plugin konnte Noten hinter dem Patternende und in Parts ohne Cut Group ändern.</li>
-      <li><b>Neu:</b> WRITE speichert immer deine eigenen Noten, du musst das Plugin vorher nicht mehr ausschalten.</li>
-      <li><b>Entfernt:</b> KICK MUTES BASS in der Legacy-Version. In der 1.5-Version bleibt es.</li>
+      <li>Bass Follow: WRITE fragt immer erst nach und speichert deine eigenen Noten, auch Akkorde. 2.6 und 2.7 konnten veränderte Noten speichern oder ohne Nachfrage speichern.</li>
+      <li>Bass Follow: Bassnoten wandern nicht mehr ins nächste Pattern.</li>
+      <li>Bass Follow Legacy: KICK MUTES BASS gibt es nur noch in der 1.5-Version.</li>
+      <li>Envelopes und Spectrum: zuverlässiger bei Tasten während des Drehens und bei Sample 999.</li>
     </ul>
-    <h3><span data-l="en">First release</span><span data-l="de">Erste Veröffentlichung</span> <small>2026-12-27</small></h3>
-    <p>Envelopes 3.5, Spectrum 1.4, Bass Follow 2.6, Beat Gate, Envelopes Legacy 2.0, Bass Follow Legacy 2.6</p>
   </div>
 
   <div class="bugbox" id="bug">
@@ -303,7 +301,7 @@ html[lang="de"] [data-l="de"]{display:revert}
     <h3><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></h3>
     <label><span><span data-l="en">Plugin or effect</span><span data-l="de">Plugin oder Effekt</span></span>
       <select name="plugin">
-        <option>Envelopes 3.5</option><option>Spectrum 1.4</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.7.1</option><option>Bass Follow Legacy 2.7.1</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
+        <option>Envelopes 3.6</option><option>Spectrum 1.5</option><option>Envelopes Legacy 2.1</option><option>Bass Follow 2.8</option><option>Bass Follow Legacy 2.8</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
       </select></label>
     <label><span><span data-l="en">BLECHTRIBE version (BLECH &gt; VERSION)</span><span data-l="de">BLECHTRIBE-Version (BLECH &gt; VERSION)</span></span><input name="version" maxlength="40" placeholder="1.4.11 / 1.5 BETA"></label>
     <label><span><span data-l="en">What happened? What did you do before?</span><span data-l="de">Was ist passiert? Was hast du vorher gemacht?</span></span><textarea name="what" minlength="5" maxlength="2000" required></textarea></label>
