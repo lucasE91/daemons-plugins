@@ -49,7 +49,10 @@ main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
 .note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:16px 18px;margin:0 0 32px}
 .note h3{margin:0 0 8px;font:600 15px var(--mono);color:var(--amber)}
 .note p{margin:6px 0}
-.card .shot{width:100%;height:auto;image-rendering:pixelated;border-radius:6px;display:block}
+.more{font:600 13px var(--mono);color:var(--red-hi);text-decoration:none;margin-top:auto}
+.more:hover{text-decoration:underline}
+.card h3 a{color:inherit;text-decoration:none}
+.card h3 a:hover{color:var(--red-hi)}
 .hint{font-size:.9em;border-left:3px solid var(--amber);padding-left:10px;opacity:.9}
 h2{font:600 22px var(--mono);margin:40px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h2 .tag{font:600 11px var(--mono);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}
@@ -140,17 +143,19 @@ html[lang="de"] [data-l="de"]{display:revert}
   <p class="section-sub"><span data-l="en">Tested on 1.4.10, runs on 1.4.11.</span><span data-l="de">Getestet auf 1.4.10, laufen auf 1.4.11.</span></p>
   <div class="grid">
     <article class="card">
-      <h3>Envelopes Legacy <small>2.0</small></h3>
+      <h3><a href="envelopes.html">Envelopes Legacy <small>2.0</small></a></h3>
       <p data-l="en">Draws the amp envelope, the filter curve or the modulation of the selected part while you turn the knob. With times in ms and frequencies in Hz.</p>
       <p data-l="de">Zeichnet die Amp-Hüllkurve, die Filterkurve oder die Modulation des gewählten Parts, während du am Regler drehst. Mit Zeiten in ms und Frequenzen in Hz.</p>
       <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
+      <a class="more" href="envelopes.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Envelopes_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/envelopes_legacy.js">.js</a></div>
     </article>
     <article class="card">
-      <h3>Bass Follow Legacy <small>2.6</small></h3>
+      <h3><a href="bass-follow.html">Bass Follow Legacy <small>2.6</small></a></h3>
       <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. With KICK MUTES BASS on, muting the kick also mutes its bass after its next note, unmuting brings it back. Setup: hold SHIFT and press MFX HOLD.</p>
       <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Mit KICK MUTES BASS an verstummt beim Muten der Kick auch ihr Bass nach seinem nächsten Ton, beim Entmuten kommt er zurück. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
       <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
+      <a class="more" href="bass-follow.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Bass_Follow_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/bass_follow_legacy.js">.js</a></div>
     </article>
   </div>
@@ -159,27 +164,27 @@ html[lang="de"] [data-l="de"]{display:revert}
   <p class="section-sub"><span data-l="en">Need the BLECHTRIBE 1.5 public beta.</span><span data-l="de">Brauchen die öffentliche Beta von BLECHTRIBE 1.5.</span></p>
   <div class="grid">
     <article class="card">
-      <h3>Envelopes <small>3.5</small></h3>
+      <h3><a href="envelopes.html">Envelopes <small>3.5</small></a></h3>
       <p data-l="en">Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends. In the MOD picture a marker runs along the curve with every note.</p>
       <p data-l="de">Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet. Im MOD-Bild läuft bei jeder Note ein Punkt über die Kurve.</p>
       <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
+      <a class="more" href="envelopes.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Envelopes.blech">.blech</a><a data-src="plugins/1.5-preview/envelopes.js">.js</a></div>
     </article>
     <article class="card" id="spectrum">
-      <img class="shot" src="assets/spectrum.gif" alt="Spectrum on the Electribe display (simulation)">
-      <h3>Spectrum <small>1.4</small></h3>
+      <h3><a href="spectrum.html">Spectrum <small>1.4</small></a></h3>
       <p data-l="en">Turns the main screen into a live spectrum analyzer: 32 bars over a 100 Hz / 1 kHz / 10 kHz scale. Info line with pattern, tempo, master effect, the part you see (CH), a level meter and a clip light. Follows the selected part, also with PART&lt; / PART&gt;. Steps aside while you turn a knob or press a key, then comes back. The whole mix as a source comes with the next BLECHTRIBE beta.</p>
       <p data-l="de">Macht den Hauptbildschirm zum Live-Spektrum: 32 Balken über einer Skala mit 100 Hz, 1 kHz und 10 kHz. Infozeile mit Pattern, Tempo, Master-Effekt, dem angezeigten Part (CH), Pegelmesser und Clip-Anzeige. Folgt dem gewählten Part, auch mit PART&lt; / PART&gt;. Macht beim Drehen oder bei einer Taste Platz und kommt danach zurück. Die ganze Summe als Quelle kommt mit der nächsten BLECHTRIBE-Beta.</p>
-      <p class="hint" data-l="en">Animation: simulation with a test signal. Audio analysis: Luigi's service from Spettro.</p>
-      <p class="hint" data-l="de">Animation: Simulation mit Testsignal. Audio-Analyse: Luigis Dienst aus Spettro.</p>
       <div class="menu">BLECH: <code>SPECTRUM ON</code> <code>SPEC SOURCE</code> <code>SPEC SENS</code> <code>SPEC RETURN</code></div>
+      <a class="more" href="spectrum.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Spectrum.blech">.blech</a><a data-src="plugins/1.5-preview/spectrum.js">.js</a></div>
     </article>
     <article class="card">
-      <h3>Bass Follow <small>2.6</small></h3>
+      <h3><a href="bass-follow.html">Bass Follow <small>2.6</small></a></h3>
       <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along.</p>
       <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit.</p>
       <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
+      <a class="more" href="bass-follow.html"><span data-l="en">Pictures and details →</span><span data-l="de">Bilder und Details →</span></a>
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Bass_Follow.blech">.blech</a><a data-src="plugins/1.5-preview/bass_follow.js">.js</a></div>
     </article>
   </div>

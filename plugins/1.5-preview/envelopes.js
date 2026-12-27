@@ -662,8 +662,12 @@ function traceCol(t) {
 }
 
 function traceY(lin) {
-  if (view == 2) { return M_BOTTOM - ((M_BOTTOM - M_TOP) * lin) / 1000; }
-  return E_BOTTOM - (E_H * lin) / 1000;
+  // v3.5: lin kann ueber 1000 liegen (lauter als der Bezug) -> im Bild halten, nie in die Kopfzeile
+  let l = lin;
+  if (l > 1000) { l = 1000; }
+  if (l < 0) { l = 0; }
+  if (view == 2) { return M_BOTTOM - ((M_BOTTOM - M_TOP) * l) / 1000; }
+  return E_BOTTOM - (E_H * l) / 1000;
 }
 
 function clearTrace() {
@@ -1004,6 +1008,7 @@ function popup(v) {
 
 // ---------- Ereignisse ----------
 korg.onEvent("ready", () => {
+  clearTrace();   // v3.5: Messpunkte leer starten (sonst stehen Punkte in der Kopfzeile)
   onAmp = korg.store.get(0, 1);
   onFlt = korg.store.get(1, 1);
   onMod = korg.store.get(2, 1);
