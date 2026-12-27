@@ -7,7 +7,7 @@
 
 <h3 align="center">Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler.</h3>
 
-<p align="center">By Dämon (lucasE91). The heart of it is Envelopes: amp envelope, filter, modulation, right on the display. Plus dynamic basslines that react to the kick, as well as an ESX style touchpad.</p>
+<p align="center">By Dämon (lucasE91). Plugins and effects for BLECHTRIBE. Envelopes draws amp envelope, filter and modulation right on the display, now with a marker that shows where the modulation is while the pattern plays. Spectrum turns the home screen into a live spectrum analyzer with level meter, clip light and an info line. Plus basslines that react to the kick, as well as a Beat Gate as master effect.</p>
 
 <p align="center">
   <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe"><img alt="Main project: BLECHTRIBE by Kuhler Buhler" src="https://img.shields.io/badge/Main%20project-BLECHTRIBE%20by%20Kuhler%20Buhler%20%E2%86%92-2d6579?style=for-the-badge" height="48"></a>
@@ -26,7 +26,7 @@
 >
 > The **stable plugins** were written and tested on **BLECHTRIBE 1.4.10** (plugin API 25). BLECHTRIBE 1.4.11 has the same plugin API, so they run there too. If you are on a normal release, take these.
 >
-> The **1.5 previews** need the **BLECHTRIBE 1.5 public beta**. They use new firmware features (cut groups, audio analysis, touchpad modes). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.
+> The **1.5 previews** need the **BLECHTRIBE 1.5 public beta**. They use new firmware features (cut groups, audio analysis). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.
 
 ## Contents
 
@@ -46,7 +46,7 @@ Folder: [`plugins/1.4.x`](plugins/1.4.x)
 | Plugin | What it does | BLECH menu |
 |---|---|---|
 | **Envelopes Legacy 2.0** | Draws the amp envelope, the filter curve or the modulation of the selected part while you turn the knob. With times in ms and frequencies in Hz. | AMP ON, FILTER ON, MOD ON |
-| **Bass Follow Legacy 2.0** | Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. Muting the kick also mutes the bass, hold SHIFT to mute the kick only. Setup: hold SHIFT and press MFX HOLD. | BASS FOLLOW ON, KICK MUTES BASS |
+| **Bass Follow Legacy 2.6** | Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. With KICK MUTES BASS on, muting the kick also mutes its bass after its next note, unmuting brings it back. Setup: hold SHIFT and press MFX HOLD. | BASS FOLLOW ON, KICK MUTES BASS |
 
 ## Preview plugins for BLECHTRIBE 1.5 beta
 
@@ -54,9 +54,9 @@ Folder: [`plugins/1.5-preview`](plugins/1.5-preview) · ⚠️ beta, may be bugg
 
 | Plugin | What it does | BLECH menu |
 |---|---|---|
-| **Envelopes 3.0** | Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends. | AMP ON, FILTER ON, MOD ON |
-| **Bass Follow 2.0** | Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. Muting the kick also mutes the bass, hold SHIFT to mute the kick only. | BASS FOLLOW ON, KICK MUTES BASS |
-| **ESX Ribbon 1.1** | Turns the touchpad into the ESX ribbon: bottom third plays 1/4, middle 1/8, top third 1/16, always on the grid. Needs pads in TRIGGER mode, GATE ARP on, the sequencer running and the part on MONO 2. | RIBBON 1=ESX |
+| **Envelopes 3.5** | Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends. In the MOD picture a marker runs along the curve with every note. | AMP ON, FILTER ON, MOD ON |
+| **Spectrum 1.4** | Turns the main screen into a live spectrum analyzer: 32 bars over a 100 Hz / 1 kHz / 10 kHz scale. Info line with pattern, tempo, master effect, the part you see (CH), level meter and clip light. Follows the selected part, also with PART< / PART>. Steps aside while you turn a knob or press a key. The whole mix as a source comes with the next beta. Audio analysis: Luigi's service from Spettro. | SPECTRUM ON, SPEC SOURCE, SPEC SENS, SPEC RETURN |
+| **Bass Follow 2.6** | Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along. | BASS FOLLOW ON, KICK MUTES BASS |
 
 ## Preview effects
 
@@ -64,8 +64,7 @@ Folder: [`effects/1.5-preview`](effects/1.5-preview) · built with the GELUMPE a
 
 | Effect | What it does |
 |---|---|
-| **ESX Short Dly** | Short cross delay like the Electribe ESX, not synced to tempo. X: time (left doubling, right longer echo). Y: depth. |
-| **Beat Gate 1–4** | Quarter note gate like a DJ fader chop: hold the touchpad for one short hit on every beat. The four versions put the hit at different spots in the beat. |
+| **Beat Gate** | Quarter note gate like a DJ fader chop: hold the touchpad and the sound opens and closes on every beat, silence in between. **Note:** if you switch to this effect while the pattern plays, the gate can drift off the beat. Press PLAY once (stop and start) to line it up again. |
 
 ## Install
 
@@ -73,7 +72,8 @@ Folder: [`effects/1.5-preview`](effects/1.5-preview) · built with the GELUMPE a
 
 1. Copy the `.blech` file to your SD card into `KORG/blechtribe/Plugin/` (singular, create the folder if it is missing).
 2. On the Electribe open BLECH > PLUGINS.
-3. Switch it on and off in the BLECH menu.
+3. Select the plugin, turn the main dial to ACTIVE. The first time it shows **WRITE=ALLOW**: press the **WRITE** key to allow it (the dial alone cannot). BLECHTRIBE asks this once for every plugin that is not from Kuhler's own catalog.
+4. Switch the plugin's options in its pages in the BLECH menu.
 
 You can also open the `.js` file in Kuhler's GELUMPE app (Plugins) and build it yourself. Use the app that matches your firmware: the 1.4.x app for the stable plugins, the 1.5 beta app for the previews.
 

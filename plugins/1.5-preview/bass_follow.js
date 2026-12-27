@@ -1,4 +1,4 @@
-// BASS FOLLOW v2.0 by lucasE91
+// BASS FOLLOW v2.6 by lucasE91
 //
 // Makes basslines play nicely with the CUT / CUT BY groups of BLECHTRIBE 1.5.
 //
@@ -8,13 +8,13 @@
 //
 // FOLLOW: the bass plays 2 steps after each kick. Bass notes between kick rolls and triplets are hidden, missing ones are added.
 //
-// LINK MUTE: muting the kick also mutes its bass after its next note, so the last bass note rings out. Unmuting the kick brings the bass back. Hold SHIFT while muting or unmuting the kick to switch the kick only.
+// LINK MUTE: in PART MUTE, the kick pad switches the kick only, at once. Hold TAP while you tap the kick to take its bass along: muting takes the bass after its next note, so the last bass note rings out, and unmuting brings it back. In PART MUTE the TAP key does nothing else.
 //
 // Menu BLECH (1 = on, 0 = off):
 //
 // BASS FOLLOW ON: the whole plugin. Off restores all bass notes. Turn it off before WRITE, or the changed bass notes are saved.
 //
-// KICK MUTES BASS: link mute as above. Off: kick and bass mute on their own.
+// KICK MUTES BASS: 1 = TAP + kick as above. 0 = off, TAP is normal tap tempo.
 //
 // Needs BLECHTRIBE 1.5.
 
@@ -34,8 +34,8 @@
 //                setzt das Plugin selbst eine (Ton und Velocity der letzten Bassnote). Immer an.
 //   LINK MUTE    Kick muten nimmt ihre Bässe mit, nach deren nächstem Ton, so brummt
 //                der letzte Bass lang nach. Kick wieder an holt die Bässe zurück.
-//                Mit SHIFT gehalten gilt das nicht: SHIFT + Kick muten oder entmuten schaltet
-//                nur die Kick, der Bass bleibt, wie er ist.
+//                Kick-Pad allein schaltet nur die Kick. TAP gehalten + Kick = Bass geht mit (TAP ist im PART MUTE versteckt).
+//                (SHIFT + Pad ging nicht: das öffnet in der Firmware die Motion Sequence.)
 // Plugin aus (Menü "BASS FOLLOW ON" auf 0): alle Bassnoten kommen zurück.
 // Kompiliert mit Plugin-API 25, braucht aber BLECHTRIBE 1.5 (erst dort gibt es CUT/CUT BY).
 // Vor dem Speichern (WRITE) eines Patterns am besten das Plugin aus, sonst landen
@@ -65,9 +65,20 @@ const prio = 1;               // Kick hat Vorrang vor Bassnoten auf demselben St
 const follow = 1;            // FOLLOW immer an (füllt Lücken, blendet falsch liegende Bassnoten aus)
 let link = 1;                 // LINK MUTE an/aus (Menü KICK MUTES BASS)
 let menuLink = -1;
-let shiftDown = 0;            // 1 = SHIFT gerade gedrückt
 const linkPending = new Array(16);
 const linkMuted = new Array(16);
+// v2.4: Pad-LEDs im PART MUTE. Schaltet das Plugin einen Part, zeigt die Firmware das nicht immer am Pad.
+// Das Plugin lernt, wie hell die Firmware ein spielendes und ein stummes Pad zeigt, und setzt es selbst.
+const ledFix = new Array(16);  // 0 nichts, 1 = gleich als "spielt" zeigen, 2 = als "stumm"
+const ledAgain = new Array(16); // v2.5: dasselbe nach ein paar Frames nochmal (die Firmware schreibt manchmal hinterher)
+const ledAgainT = new Array(16);
+let ledOn = -1;
+let ledOff = -1;
+let learnPart = -1;
+let learnState = 0;
+let learnWait = 0;
+let tapDown = 0;              // v2.6: TAP gerade gehalten (im PART MUTE vor der Firmware versteckt)
+const ownBass = new Array(16);  // v2.3: 1/2 = das Plugin hat diesen Bass gerade selbst an/aus geschaltet
 let menuOn = -1;
 let started = 0;
 let pat = 0;
@@ -352,7 +363,31 @@ korg.onEvent("ready", () => {
   link = korg.store.get(14, 1) & 1;
   menuOn = korg.menu.add("BASS FOLLOW ON", 0, 1, onCut);
   menuLink = korg.menu.add("KICK MUTES BASS", 0, 1, link);
+  tapHold();
   started = 1;
+});
+
+// v2.6: TAP nur im PART MUTE (und mit KICK MUTES BASS = 1) vor der Firmware verstecken,
+// sonst bleibt Tap-Tempo wie gewohnt.
+let tapHeld = 0;
+function tapHold() {
+  let want = 0;
+  if (link == 1) { if (korg.pads.mode == 0) { want = 1; } }
+  if (want != tapHeld) {
+    korg.keyHold(korg.key.TAP, want);
+    tapHeld = want;
+    if (want == 0) { tapDown = 0; }
+  }
+  return 0;
+}
+korg.onEvent("padMode", (mode) => {
+  tapHold();
+});
+korg.onEvent("buttonPress", (key) => {
+  if (key == korg.key.TAP) { if (tapHeld == 1) { tapDown = 1; } }
+});
+korg.onEvent("buttonRelease", (key) => {
+  if (key == korg.key.TAP) { tapDown = 0; }
 });
 
 korg.onEvent("menu", (id, value) => {
@@ -364,11 +399,12 @@ korg.onEvent("menu", (id, value) => {
       let q = 0;
       while (q < PARTS) {
         linkPending[q] = 0;
-        if (linkMuted[q] == 1) { korg.mute(q, 0); linkMuted[q] = 0; }
+        if (linkMuted[q] == 1) { ownBass[q] = 1; korg.mute(q, 0); ledLater(q, 0); linkMuted[q] = 0; }
         q += 1;
       }
     }
   }
+  tapHold();
   korg.store.set(15, onCut);
   korg.store.set(14, link);
   korg.store.save();
@@ -376,49 +412,107 @@ korg.onEvent("menu", (id, value) => {
   full = 1;
   syncS = 0;
 });
-// SHIFT merken: SHIFT + Mute der Kick schaltet nur die Kick, ohne die Bässe mitzunehmen
-korg.onEvent("buttonPress", (key) => {
-  if (key == korg.key.SHIFT) { shiftDown = 1; }
-});
-korg.onEvent("buttonRelease", (key) => {
-  if (key == korg.key.SHIFT) { shiftDown = 0; }
-});
 
+// Pad-LEDs im PART MUTE: was das Plugin selbst stumm/an schaltet, zeigt die Firmware nicht immer.
+function ledLater(q, muted) {
+  ledFix[q] = muted + 1;
+  ledAgain[q] = muted + 1;
+  ledAgainT[q] = 4;
+  return 0;
+}
+
+// je Frame: vorgemerkte Pad-LEDs setzen und aus Handgriffen lernen
+function ledTick() {
+  if (learnPart >= 0) {
+    learnWait -= 1;
+    if (learnWait <= 0) {
+      let lv = korg.read.led(korg.led.PAD_1_RED + 2 * learnPart);
+      if (learnState == 1) { ledOff = lv; } else { ledOn = lv; }
+      learnPart = -1;
+    }
+  }
+  if (korg.pads.mode != 0) {
+    let k = 0;
+    while (k < 16) { ledFix[k] = 0; ledAgainT[k] = 0; k += 1; }
+    return 0;
+  }
+  let q = 0;
+  let unknown = 0;
+  while (q < 16) {
+    if (ledAgainT[q] > 0) {
+      ledAgainT[q] -= 1;
+      if (ledAgainT[q] == 0) { if (ledFix[q] == 0) { ledFix[q] = ledAgain[q]; } }
+    }
+    if (ledFix[q] > 0) {
+      let lv = ledOn;
+      if (ledFix[q] == 2) { lv = ledOff; }
+      if (lv < 0) { unknown = 1; } else { korg.led(korg.led.PAD_1_RED + 2 * q, lv); }
+      ledFix[q] = 0;
+    }
+    q += 1;
+  }
+  if (unknown == 1) { korg.ledHold(1); korg.ledHold(0); }
+  return 0;
+}
+
+// LINK MUTE anwenden: Kick (part) ist jetzt "muted" -> Bässe dieser Gruppe mitnehmen bzw. zurückholen
+function applyLink(part, muted) {
+  let q = 0;
+  while (q < PARTS) {
+    let dir = 0;               // nur von der Kick zum Bass, nicht zurück:
+    if (cutG[q] == 0) { dir = 1; }   // schneiden sich beide, nimmt die niedrigere CUT-Gruppe mit
+    if (cutG[part] < cutG[q]) { dir = 1; }
+    if (q == part) { dir = 0; }
+    if (dir == 1) {
+      if (byG[q] == cutG[part]) {
+        if (muted == 1) {
+          if (korg.parts[q].muted == 0) { linkPending[q] = 1; }
+        } else {
+          linkPending[q] = 0;
+          if (linkMuted[q] == 1) { ownBass[q] = 1; korg.mute(q, 0); ledLater(q, 0); linkMuted[q] = 0; }
+        }
+      }
+    }
+    q += 1;
+  }
+  return 0;
+}
+
+// Kick (CUT) muten: allein. Mit gehaltenem TAP gehen ihre Bässe (CUT BY) mit (Menü KICK MUTES BASS = 1).
 korg.onEvent("mute", (part, muted) => {
   // gemuteter Schneider schneidet nicht mehr: sofort Gruppen neu, dann abgleichen
   phase = 16;
   syncS = 0;
-  // LINK MUTE: Kick (CUT) gemutet -> ihre Bässe (CUT BY) verstummen nach ihrem nächsten eigenen Ton,
-  // der dann lang nachbrummt. Kick wieder an -> diese Bässe wieder an. Bass muten ändert an der Kick nichts.
-  if (link == 1) {
-    if (cutG[part] > 0) {
-      let q = 0;
-      while (q < PARTS) {
-        let dir = 0;               // nur von der Kick zum Bass, nicht zurück:
-        if (cutG[q] == 0) { dir = 1; }   // schneiden sich beide, nimmt die niedrigere CUT-Gruppe mit
-        if (cutG[part] < cutG[q]) { dir = 1; }
-        if (q == part) { dir = 0; }
-        if (dir == 1) {
-          if (byG[q] == cutG[part]) {
-            if (shiftDown == 1) {
-              // SHIFT gehalten: nur die Kick, der Bass bleibt, wie er gerade ist
-              linkPending[q] = 0;
-              linkMuted[q] = 0;
-            } else {
-              if (muted == 1) {
-                if (korg.parts[q].muted == 0) { linkPending[q] = 1; }
-              } else {
-                linkPending[q] = 0;
-                if (linkMuted[q] == 1) { korg.mute(q, 0); linkMuted[q] = 0; }
-              }
-            }
-          }
-        }
-        q += 1;
-      }
-    }
+  if (link == 0) { return; }
+  // Bass selbst von Hand gemutet oder entmutet -> das Plugin vergisst, dass es ihn mitgenommen hatte
+  if (ownBass[part] == muted + 1) {
+    ownBass[part] = 0;
+  } else {
+    if (korg.pads.mode == 0) { if (cutG[part] == 0) { learnPart = part; learnState = muted; learnWait = 2; } }
+    ownBass[part] = 0;
+    linkMuted[part] = 0;
+    linkPending[part] = 0;
+  }
+  if (cutG[part] == 0) { return; }
+  // v2.6: TAP gehalten = Bass geht mit. Ohne TAP schaltet die Kick allein, sofort, wie in der Firmware.
+  if (tapDown == 1) {
+    applyLink(part, muted);
+  } else {
+    if (muted == 0) { forgetLink(part); }   // Kick allein wieder an: die Bässe gehören jetzt dir
   }
 });
+
+// Bässe dieser Kick-Gruppe nicht mehr als "mitgenommen" führen (sie bleiben, wie sie sind)
+function forgetLink(part) {
+  let q = 0;
+  while (q < PARTS) {
+    if (q != part) {
+      if (byG[q] == cutG[part]) { linkMuted[q] = 0; linkPending[q] = 0; }
+    }
+    q += 1;
+  }
+  return 0;
+}
 
 // LINK MUTE: nach jedem Step prüfen, ob ein wartender Bass gerade einen eigenen Ton gespielt hat
 korg.onEvent("step", (st) => {
@@ -429,7 +523,7 @@ korg.onEvent("step", (st) => {
       if (s >= 0) {
         if (korg.seq.getOn(q, s) == 1) {
           if (korg.seq.getVelocity(q, s) > 1) {
-            korg.mute(q, 1);       // der Ton ist schon angeschlagen und klingt weiter
+            ownBass[q] = 2; korg.mute(q, 1); ledLater(q, 1);       // der Ton ist schon angeschlagen und klingt weiter
             linkMuted[q] = 1;
             linkPending[q] = 0;
           }
@@ -448,6 +542,7 @@ korg.onEvent("patternChange", (index) => {
 
 korg.onEvent("frame", () => {
   if (started == 0) { return; }
+  ledTick();
   if (phase < 0) {
     if (loadRoles() == 1) { full = 1; }
     phase = 0;

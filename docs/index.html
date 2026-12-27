@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dämon's Plugins for BLECHTRIBE</title>
-<meta name="description" content="Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler: Bass Follow, Envelopes, ESX Ribbon, ESX Short Delay.">
+<meta name="description" content="Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler: Spectrum, Bass Follow, Envelopes, Beat Gate.">
 <meta property="og:title" content="Dämon's Plugins for BLECHTRIBE">
 <meta property="og:description" content="Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler.">
 <meta property="og:image" content="assets/og.png">
@@ -49,6 +49,8 @@ main{max-width:980px;margin:0 auto;padding:24px 16px 64px}
 .note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:8px;padding:16px 18px;margin:0 0 32px}
 .note h3{margin:0 0 8px;font:600 15px var(--mono);color:var(--amber)}
 .note p{margin:6px 0}
+.card .shot{width:100%;height:auto;image-rendering:pixelated;border-radius:6px;display:block}
+.hint{font-size:.9em;border-left:3px solid var(--amber);padding-left:10px;opacity:.9}
 h2{font:600 22px var(--mono);margin:40px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 h2 .tag{font:600 11px var(--mono);padding:3px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.06em}
 .tag.stable{background:#1f4d22;color:#d7f5d8}
@@ -112,7 +114,7 @@ html[lang="de"] [data-l="de"]{display:revert}
 <main id="top">
   <img class="banner" src="assets/banner-dark.svg" alt="Dämon's Plugins for BLECHTRIBE on the red Electribe">
   <p class="lead"><span data-l="en">Plugins and effects for BLECHTRIBE on the red Electribe 2 Sampler.</span><span data-l="de">Plugins und Effekte für BLECHTRIBE auf dem roten Electribe 2 Sampler.</span></p>
-  <p class="sub"><span data-l="en">By Dämon (lucasE91). The heart of it is Envelopes: amp envelope, filter, modulation, right on the display. Plus dynamic basslines that react to the kick, as well as an ESX style touchpad.</span><span data-l="de">Von Dämon (lucasE91). Herzstück ist Envelopes: Hüllkurve, Filter, Modulation direkt auf dem Display. Dazu dynamische Basslines, die auf die Kick reagieren, sowie ein Touchpad im ESX-Stil.</span></p>
+  <p class="sub"><span data-l="en">By Dämon (lucasE91). Plugins and effects for BLECHTRIBE. Envelopes draws amp envelope, filter and modulation right on the display, now with a marker that shows where the modulation is while the pattern plays. Spectrum turns the home screen into a live spectrum analyzer with level meter, clip light and an info line. Plus basslines that react to the kick, as well as a Beat Gate as master effect.</span><span data-l="de">Von Dämon (lucasE91). Plugins und Effekte für BLECHTRIBE. Envelopes zeichnet Hüllkurve, Filter und Modulation direkt aufs Display, jetzt mit einem Punkt, der beim Abspielen zeigt, wo die Modulation gerade steht. Spectrum macht den Startbildschirm zum Live-Spektrum mit Pegelmesser, Clip-Anzeige und Infozeile. Dazu Basslines, die auf die Kick reagieren, sowie ein Beat Gate als Master-Effekt.</span></p>
   <a class="main-proj" href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">
     <div>
       <div class="k"><span data-l="en">Main project</span><span data-l="de">Hauptprojekt</span></div>
@@ -130,8 +132,8 @@ html[lang="de"] [data-l="de"]{display:revert}
     <h3><span data-l="en">Which version should I use?</span><span data-l="de">Welche Version nehme ich?</span></h3>
     <p data-l="en">The <b>stable plugins</b> were written and tested on <b>BLECHTRIBE 1.4.10</b> (plugin API 25). BLECHTRIBE 1.4.11 has the same plugin API, so they run there too. If you are on a normal release, take these.</p>
     <p data-l="de">Die <b>stabilen Plugins</b> sind auf <b>BLECHTRIBE 1.4.10</b> geschrieben und getestet (Plugin-API 25). BLECHTRIBE 1.4.11 hat dieselbe Plugin-API, dort laufen sie also auch. Wenn du eine normale Version nutzt, nimm diese.</p>
-    <p data-l="en">The <b>1.5 previews</b> need the <b>BLECHTRIBE 1.5 public beta</b>. They use new firmware features (cut groups, audio analysis, touchpad modes). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.</p>
-    <p data-l="de">Die <b>1.5-Previews</b> brauchen die <b>öffentliche Beta von BLECHTRIBE 1.5</b>. Sie nutzen neue Funktionen der Firmware (Cut Groups, Audio-Analyse, Touchpad-Modi). Die Beta-Firmware und diese Plugins ändern sich noch: Rechne mit Fehlern, und mit der nächsten Beta kann etwas kaputtgehen. Speichere deine Patterns mit WRITE und sichere deine SD-Karte, bevor du sie ausprobierst.</p>
+    <p data-l="en">The <b>1.5 previews</b> need the <b>BLECHTRIBE 1.5 public beta</b>. They use new firmware features (cut groups, audio analysis). The beta firmware and these plugins are still changing, so expect bugs, and things may break with the next beta. Save your patterns with WRITE and back up your SD card before you try them.</p>
+    <p data-l="de">Die <b>1.5-Previews</b> brauchen die <b>öffentliche Beta von BLECHTRIBE 1.5</b>. Sie nutzen neue Funktionen der Firmware (Cut Groups, Audio-Analyse). Die Beta-Firmware und diese Plugins ändern sich noch: Rechne mit Fehlern, und mit der nächsten Beta kann etwas kaputtgehen. Speichere deine Patterns mit WRITE und sichere deine SD-Karte, bevor du sie ausprobierst.</p>
   </div>
 
   <h2 id="stable"><span data-l="en">Stable plugins</span><span data-l="de">Stabile Plugins</span> <span class="tag stable">BLECHTRIBE 1.4.x</span></h2>
@@ -145,9 +147,9 @@ html[lang="de"] [data-l="de"]{display:revert}
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Envelopes_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/envelopes_legacy.js">.js</a></div>
     </article>
     <article class="card">
-      <h3>Bass Follow Legacy <small>2.0</small></h3>
-      <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. Muting the kick also mutes the bass, hold SHIFT to mute the kick only. Setup: hold SHIFT and press MFX HOLD.</p>
-      <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Mutest du die Kick, wird auch der Bass stumm, mit gehaltenem SHIFT nur die Kick. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
+      <h3>Bass Follow Legacy <small>2.6</small></h3>
+      <p data-l="en">Your own cut groups: the kick cuts the bass. On every kick the plugin writes a ghost note into the bass. FOLLOW moves the bass behind kick rolls and triplets. With KICK MUTES BASS on, muting the kick also mutes its bass after its next note, unmuting brings it back. Setup: hold SHIFT and press MFX HOLD.</p>
+      <p data-l="de">Eigene Cut Groups: Die Kick schneidet den Bass. Bei jeder Kick schreibt das Plugin eine Ghost Note in den Bass. FOLLOW schiebt den Bass hinter Kickrolls und Triolen. Mit KICK MUTES BASS an verstummt beim Muten der Kick auch ihr Bass nach seinem nächsten Ton, beim Entmuten kommt er zurück. Einstellen: SHIFT halten und MFX HOLD drücken.</p>
       <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
       <div class="dl"><a class="main" data-file="plugins/1.4.x/Bass_Follow_Legacy.blech">.blech</a><a data-src="plugins/1.4.x/bass_follow_legacy.js">.js</a></div>
     </article>
@@ -157,25 +159,28 @@ html[lang="de"] [data-l="de"]{display:revert}
   <p class="section-sub"><span data-l="en">Need the BLECHTRIBE 1.5 public beta.</span><span data-l="de">Brauchen die öffentliche Beta von BLECHTRIBE 1.5.</span></p>
   <div class="grid">
     <article class="card">
-      <h3>Envelopes <small>3.0</small></h3>
-      <p data-l="en">Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends.</p>
-      <p data-l="de">Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet.</p>
+      <h3>Envelopes <small>3.5</small></h3>
+      <p data-l="en">Everything from Envelopes, plus the real sound of the part: the real loudness of each new note as dots, the live spectrum behind the filter curve, and a dashed line where the sample ends. In the MOD picture a marker runs along the curve with every note.</p>
+      <p data-l="de">Alles aus Envelopes, dazu der echte Klang des Parts: die echte Lautstärke jeder neuen Note als Punkte, das Live-Spektrum hinter der Filterkurve und eine gestrichelte Linie, wo das Sample endet. Im MOD-Bild läuft bei jeder Note ein Punkt über die Kurve.</p>
       <div class="menu">BLECH: <code>AMP ON</code> <code>FILTER ON</code> <code>MOD ON</code></div>
       <div class="dl"><a class="main" data-file="plugins/1.5-preview/Envelopes.blech">.blech</a><a data-src="plugins/1.5-preview/envelopes.js">.js</a></div>
     </article>
-    <article class="card">
-      <h3>Bass Follow <small>2.0</small></h3>
-      <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. Muting the kick also mutes the bass, hold SHIFT to mute the kick only.</p>
-      <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Mutest du die Kick, wird auch der Bass stumm, mit gehaltenem SHIFT nur die Kick.</p>
-      <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
-      <div class="dl"><a class="main" data-file="plugins/1.5-preview/Bass_Follow.blech">.blech</a><a data-src="plugins/1.5-preview/bass_follow.js">.js</a></div>
+    <article class="card" id="spectrum">
+      <img class="shot" src="assets/spectrum.gif" alt="Spectrum on the Electribe display (simulation)">
+      <h3>Spectrum <small>1.4</small></h3>
+      <p data-l="en">Turns the main screen into a live spectrum analyzer: 32 bars over a 100 Hz / 1 kHz / 10 kHz scale. Info line with pattern, tempo, master effect, the part you see (CH), a level meter and a clip light. Follows the selected part, also with PART&lt; / PART&gt;. Steps aside while you turn a knob or press a key, then comes back. The whole mix as a source comes with the next BLECHTRIBE beta.</p>
+      <p data-l="de">Macht den Hauptbildschirm zum Live-Spektrum: 32 Balken über einer Skala mit 100 Hz, 1 kHz und 10 kHz. Infozeile mit Pattern, Tempo, Master-Effekt, dem angezeigten Part (CH), Pegelmesser und Clip-Anzeige. Folgt dem gewählten Part, auch mit PART&lt; / PART&gt;. Macht beim Drehen oder bei einer Taste Platz und kommt danach zurück. Die ganze Summe als Quelle kommt mit der nächsten BLECHTRIBE-Beta.</p>
+      <p class="hint" data-l="en">Animation: simulation with a test signal. Audio analysis: Luigi's service from Spettro.</p>
+      <p class="hint" data-l="de">Animation: Simulation mit Testsignal. Audio-Analyse: Luigis Dienst aus Spettro.</p>
+      <div class="menu">BLECH: <code>SPECTRUM ON</code> <code>SPEC SOURCE</code> <code>SPEC SENS</code> <code>SPEC RETURN</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.5-preview/Spectrum.blech">.blech</a><a data-src="plugins/1.5-preview/spectrum.js">.js</a></div>
     </article>
     <article class="card">
-      <h3>ESX Ribbon <small>1.1</small></h3>
-      <p data-l="en">Turns the touchpad into the ESX ribbon: bottom third plays 1/4, middle 1/8, top third 1/16, always on the grid. Needs pads in TRIGGER mode, GATE ARP on, the sequencer running and the part on MONO 2.</p>
-      <p data-l="de">Macht das Touchpad zum Ribbon der ESX: das untere Drittel spielt Viertel, die Mitte Achtel, das obere Drittel Sechzehntel, immer auf dem Raster. Pads auf TRIGGER, GATE ARP an, Sequencer läuft, Part auf MONO 2.</p>
-      <div class="menu">BLECH: <code>RIBBON 1=ESX</code></div>
-      <div class="dl"><a class="main" data-file="plugins/1.5-preview/ESX_Ribbon.blech">.blech</a><a data-src="plugins/1.5-preview/esx_ribbon.js">.js</a></div>
+      <h3>Bass Follow <small>2.6</small></h3>
+      <p data-l="en">Uses the new CUT / CUT BY of the 1.5 firmware, so no ghost notes and no forced MONO 2. FOLLOW keeps the bass behind kick rolls. In PART MUTE the kick switches alone. Hidden goodie: hold TAP while you tap the kick, and its bass goes along.</p>
+      <p data-l="de">Nutzt das neue CUT / CUT BY der Firmware 1.5: keine Ghost Notes, kein erzwungenes MONO 2. FOLLOW hält den Bass hinter Kickrolls. Im PART MUTE schaltet die Kick allein. Verstecktes Extra: TAP halten und dabei die Kick tippen, dann geht ihr Bass mit.</p>
+      <div class="menu">BLECH: <code>BASS FOLLOW ON</code> <code>KICK MUTES BASS</code></div>
+      <div class="dl"><a class="main" data-file="plugins/1.5-preview/Bass_Follow.blech">.blech</a><a data-src="plugins/1.5-preview/bass_follow.js">.js</a></div>
     </article>
   </div>
 
@@ -183,16 +188,12 @@ html[lang="de"] [data-l="de"]{display:revert}
   <p class="section-sub"><span data-l="en">Built with the GELUMPE app 1.5 beta.</span><span data-l="de">Gebaut mit der GELUMPE-App 1.5 Beta.</span></p>
   <div class="grid">
     <article class="card">
-      <h3>ESX Short Dly</h3>
-      <p data-l="en">Short cross delay like the Electribe ESX, not synced to tempo. X: time (left doubling, right longer echo). Y: depth.</p>
-      <p data-l="de">Kurzes Kreuz-Delay wie bei der Electribe ESX, nicht im Tempo. X: Zeit (links Doppelung, rechts längeres Echo). Y: Tiefe.</p>
-      <div class="dl"><a class="main" data-file="effects/1.5-preview/ESX-Short-Dly.e2fx">.e2fx</a></div>
-    </article>
-    <article class="card">
-      <h3>Beat Gate 1–4</h3>
-      <p data-l="en">Quarter note gate like a DJ fader chop: hold the touchpad for one short hit on every beat. The four versions put the hit at different spots in the beat.</p>
-      <p data-l="de">Viertel-Gate wie ein Fader-Chop am DJ-Mixer: Touchpad halten, ein kurzer Schlag auf jedem Beat. Die vier Versionen setzen den Schlag an verschiedene Stellen im Beat.</p>
-      <div class="dl"><a class="main" data-file="effects/1.5-preview/Beat-Gate-1.e2fx">1</a><a data-file="effects/1.5-preview/Beat-Gate-2.e2fx">2</a><a data-file="effects/1.5-preview/Beat-Gate-3.e2fx">3</a><a data-file="effects/1.5-preview/Beat-Gate-4.e2fx">4</a></div>
+      <h3>Beat Gate</h3>
+      <p data-l="en">Quarter note gate like a DJ fader chop: hold the touchpad and the sound opens and closes on every beat, silence in between.</p>
+      <p data-l="de">Viertel-Gate wie ein Fader-Chop am DJ-Mixer: Touchpad halten, der Sound geht auf jedem Beat auf und zu, dazwischen Stille.</p>
+      <p class="hint" data-l="en"><b>Note:</b> if you switch to this effect while the pattern plays, the gate can drift off the beat. Press PLAY once (stop and start) to line it up again.</p>
+      <p class="hint" data-l="de"><b>Hinweis:</b> Wechselst du während Play auf diesen Effekt, kann der Gate neben dem Beat landen. Einmal PLAY drücken (Stop und Start), dann sitzt er wieder.</p>
+      <div class="dl"><a class="main" data-file="effects/1.5-preview/Beat-Gate.e2fx">.e2fx</a></div>
     </article>
   </div>
 
@@ -203,7 +204,8 @@ html[lang="de"] [data-l="de"]{display:revert}
       <ol>
         <li>Copy the <code>.blech</code> file to your SD card into <code>KORG/blechtribe/Plugin/</code> (singular, create the folder if it is missing).</li>
         <li>On the Electribe open BLECH &gt; PLUGINS.</li>
-        <li>Switch it on and off in the BLECH menu.</li>
+        <li>Select the plugin and turn the main dial to ACTIVE. The first time it shows <b>WRITE=ALLOW</b>: press the <b>WRITE</b> key to allow it (the dial alone cannot). BLECHTRIBE asks this once for every plugin that is not from Kuhler's own catalog.</li>
+        <li>Set the plugin's options on its pages in the BLECH menu.</li>
       </ol>
       <p>You can also open the <code>.js</code> file in Kuhler's GELUMPE app (Plugins) and build it yourself. Use the app that matches your firmware: the 1.4.x app for the stable plugins, the 1.5 beta app for the previews.</p>
       <b>Effects</b>
@@ -214,7 +216,8 @@ html[lang="de"] [data-l="de"]{display:revert}
       <ol>
         <li>Kopiere die <code>.blech</code>-Datei auf deine SD-Karte nach <code>KORG/blechtribe/Plugin/</code> (Einzahl, leg den Ordner an, falls er fehlt).</li>
         <li>Öffne an der Electribe BLECH &gt; PLUGINS.</li>
-        <li>Schalte es im BLECH-Menü an und aus.</li>
+        <li>Wähl das Plugin und dreh das Hauptrad auf ACTIVE. Beim ersten Mal steht dort <b>WRITE=ALLOW</b>: Drück die Taste <b>WRITE</b>, um es zu erlauben (mit dem Rad allein geht es nicht). BLECHTRIBE fragt das einmal bei jedem Plugin, das nicht aus Kuhlers eigenem Katalog stammt.</li>
+        <li>Die Optionen des Plugins stellst du auf seinen Seiten im BLECH-Menü ein.</li>
       </ol>
       <p>Du kannst die <code>.js</code>-Datei auch in Kuhlers GELUMPE-App (Plugins) öffnen und selbst bauen. Nimm die App, die zu deiner Firmware passt: die 1.4.x-App für die stabilen Plugins, die 1.5-Beta-App für die Previews.</p>
       <b>Effekte</b>
@@ -263,7 +266,7 @@ html[lang="de"] [data-l="de"]{display:revert}
     <h3><span data-l="en">Report a bug</span><span data-l="de">Fehler melden</span></h3>
     <label><span><span data-l="en">Plugin or effect</span><span data-l="de">Plugin oder Effekt</span></span>
       <select name="plugin">
-        <option>Envelopes 3.0</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.0</option><option>Bass Follow Legacy 2.0</option><option>ESX Ribbon 1.1</option><option>ESX Short Dly</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
+        <option>Envelopes 3.5</option><option>Spectrum 1.4</option><option>Envelopes Legacy 2.0</option><option>Bass Follow 2.6</option><option>Bass Follow Legacy 2.6</option><option>Beat Gate</option><option value="other">Other / Anderes</option>
       </select></label>
     <label><span><span data-l="en">BLECHTRIBE version (BLECH &gt; VERSION)</span><span data-l="de">BLECHTRIBE-Version (BLECH &gt; VERSION)</span></span><input name="version" maxlength="40" placeholder="1.4.11 / 1.5 BETA"></label>
     <label><span><span data-l="en">What happened? What did you do before?</span><span data-l="de">Was ist passiert? Was hast du vorher gemacht?</span></span><textarea name="what" minlength="5" maxlength="2000" required></textarea></label>

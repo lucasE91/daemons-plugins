@@ -1,0 +1,53 @@
+{
+ "format": "gelumpe-fx",
+ "version": 2,
+ "kind": "mfx",
+ "name": "Beat Gate",
+ "description": "Quarter note gate like a DJ fader chop. Hold the touchpad: the sound opens and closes on every beat, silence in between. X and Y do nothing. Note: if you switch to this effect while the pattern plays, the gate can drift off the beat. Press PLAY once (stop and start) to line it up again.",
+ "creator": "Dämon",
+ "stages": [
+  {
+   "stage": "mfx",
+   "unit": 53,
+   "unitName": "M_level_mod",
+   "params": {
+    "amp_level": 80,
+    "output_gain_adjust": 38,
+    "level_mod_source": 3,
+    "level_mod_int": 0,
+    "level_mod_type": 0,
+    "saturation": 0,
+    "lfo_sync": 1,
+    "lfo_speed": 33,
+    "lfo_sync_note": 6,
+    "lfo_phase": 18,
+    "lfo_reset": 0,
+    "lfo_reset_phase": 18
+   }
+  }
+ ],
+ "map": [
+  {
+   "source": 65,
+   "chain": 10,
+   "param": 4,
+   "low": 127,
+   "high": 0
+  },
+  {
+   "source": 65,
+   "chain": 10,
+   "param": 0,
+   "low": 0,
+   "high": 127
+  },
+  {
+   "source": 74,
+   "chain": 2,
+   "param": 10,
+   "low": 0,
+   "high": 1
+  }
+ ],
+ "crc32": 3926888703
+}

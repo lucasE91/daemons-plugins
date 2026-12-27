@@ -1,4 +1,4 @@
-// ENVELOPES v3.0 by lucasE91
+// ENVELOPES v3.5 by lucasE91
 //
 // Shows a picture of what you are turning: amp envelope, filter and modulation of the selected part. Version 3 also listens to the real sound of the part.
 //
@@ -8,7 +8,7 @@
 //
 // FILTER: the filter curve over the live spectrum of the part.
 //
-// MOD: for tempo synced types one bar with a dashed line where the sample ends. With target Level the real loudness is drawn as dots.
+// MOD: the picture is one note long (the sample length, shown top left). While the pattern plays, a dot runs along the curve with every note of the part, so you see where the modulation is right now. Tempo synced types run in time with the song over a grid of 16th steps. With target Level the real loudness is drawn as dots.
 //
 // Menu BLECH (1 = on, 0 = off):
 //
@@ -52,7 +52,7 @@ const AMP_EG_KEY = 32;
 
 
 const KNOB_MAX = 255;
-const SHOW_MS = 1200;
+const SHOW_MS = 6000;   // v3.4: noch laenger, damit die Punkte gut zu sehen sind
 const LEFT = 4;
 const WIDTH = 124;
 
@@ -121,6 +121,10 @@ let cNow = 1;
 let lNow = 64;
 let mStep = 0;
 let prevY = 0;
+let mT0 = 0;               // v3.5: Start der laufenden Note (MOD-Laufpunkt)
+let mRun = 0;
+let pdN = -1;              // gezeichneter Laufpunkt (Spalte), -1 keiner
+let pdY = 0;
 let ys = new Array(64);   // berechnete Kurve, 62 Punkte im Abstand von 2 Pixeln
 let drawnView = -1;       // welches Bild gerade auf dem Display steht
 
@@ -136,6 +140,11 @@ let capSrc = 0;              // abgehoerte Quelle (Part + 1), 0 = nichts
 let specOk = 0;              // 1 = spec[] ist gueltig
 let sMs = -1;                // Laenge des Samples in ms bei Originaltonhoehe, -1 = unbekannt
 let barMs = 2000;            // ein Takt in ms
+let nlMs = 1000;             // v3.2: Notenlaenge im MOD-Bild (ms)
+let c100 = 100;              // v3.2: Wellen im Bild x 100
+let dbMax = 0;               // v3.2: lautestes Band dieser Note (dB), Punkte relativ dazu
+let fcount = 0;              // v3.1: Frame-Zähler (Spektrum im Filterbild nur jeden 6. Frame)
+let stepRan = 0;             // v3.1: in diesem Frame wurde schon gezeichnet/gerechnet
 
 
 
@@ -151,6 +160,24 @@ function px(x, y) {
 
 // Senkrechte Linie als gefuelltes Rechteck: EIN Aufruf statt ein Pixel je Zeile
 // (korg.display.rect kostet immer gleich viel, egal wie lang die Linie ist)
+// v3.4: Messpunkt als kurzer senkrechter Strich (3 Pixel), deutlicher als ein einzelnes Pixel
+function dot(x, y) {
+  let a = y - 1;
+  if (a < 0) { a = 0; }
+  let h = 3;
+  if (a + h > 64) { h = 64 - a; }
+  korg.display.rect(x, a, 1, h);
+  return 0;
+}
+function undot(x, y) {
+  let a = y - 1;
+  if (a < 0) { a = 0; }
+  let h = 3;
+  if (a + h > 64) { h = 64 - a; }
+  korg.display.clearRect(x, a, 1, h);
+  return 0;
+}
+
 function vline(x, y0, y1) {
   let a = y0;
   let b = y1;
@@ -467,7 +494,7 @@ function wave(p) {
     if (g >= 2) { return 0 - v; }
     return v;
   }
-  let ph = ((p * cNow * 256) / WIDTH) % 256;
+  let ph = ((p * c100 * 256) / (WIDTH * 100)) % 256;
   if (g <= 5) {
     // Dreieck 0 .. +A
     if (ph < 128) { return (A * ph) / 128; }
@@ -481,9 +508,9 @@ function wave(p) {
   if (ph < 128) { sq = 1; }
   if (g == 8) { return 0 - A * sq; }             // SquUpB: 0 / -A
   if (g == 9) { return A * sq; }                 // SquDwnB: +A / 0
-  let k = (p * cNow * 2) / WIDTH;
+  let k = (p * c100 * 2) / (WIDTH * 100);
   if (g == 10) { return (A * RND[k % 16]) / 256; }   // S&H 0 .. +A
-  let f = ((p * cNow * 2 * 100) / WIDTH) % 100;
+  let f = ((p * c100 * 2) / WIDTH) % 100;
   let v0 = RND[k % 16];
   let v1 = RND[(k + 1) % 16];
   return (A * (v0 + ((v1 - v0) * f) / 100)) / 256;  // Random 0 .. +A
@@ -501,9 +528,17 @@ function mStart() {
   let sb = speed / 2;
   if (sb > 127) { sb = 127; }
   mStep = sb / 8;
+  c100 = cNow * 100;
+  // v3.2: Noten-Ansicht. Das Bild zeigt die Laenge einer Note (Sample-Laenge), Tempo-LFOs
+  // laufen dabei im echten Verhaeltnis zum Takt, mit 16tel-Raster.
+  nlMs = sMs;
+  if (nlMs <= 0) { nlMs = barMs / 2; }
+  if (nlMs < barMs / 16) { nlMs = barMs / 16; }
+  if (nlMs > barMs * 2) { nlMs = barMs * 2; }
   if (isBpm(gNow) == 1) {
-    cNow = MCYC[mStep];
-    if (cNow > 16) { cNow = 16; }   // mehr Wellen passen nicht sichtbar ins Bild
+    c100 = (MCYC[mStep] * 100 * nlMs) / barMs;
+    if (c100 < 10) { c100 = 10; }
+    if (c100 > 1600) { c100 = 1600; }   // mehr Wellen passen nicht sichtbar ins Bild
   }
   lNow = WIDTH - (speed * 110) / KNOB_MAX;
   return 0;
@@ -574,8 +609,7 @@ function noteName(st, x, y) {
 function mHead() {
   groupName(gNow);
   destName(dNow);
-  korg.display.text("#", LEFT, 11);
-  korg.display.number(modType + 1, LEFT + 8, 11);
+  showMs(nlMs, LEFT, 11);   // v3.2: Notenlaenge statt Typ-Nummer
   korg.display.text("S", 40, 11);
   if (isBpm(gNow) == 1) { noteName(mStep, 48, 11); }
   else { korg.display.number(speed / 2, 48, 11); }
@@ -586,9 +620,14 @@ function mHead() {
 
 // ================= v3: ECHTER TON =================
 function isqrt(v) {
-  let r = 0;
-  while ((r + 1) * (r + 1) <= v) { r += 1; }
-  return r;
+  // v3.3: Halbierung statt Hochzaehlen (hoechstens 8 Schritte statt bis zu 124)
+  let lo = 0;
+  let hi = 256;
+  while (hi - lo > 1) {
+    let m = (lo + hi) / 2;
+    if (m * m <= v) { lo = m; } else { hi = m; }
+  }
+  return lo;
 }
 
 // Laenge des Samples im gewaehlten Part (ms, Originaltonhoehe), -1 wenn unbekannt
@@ -616,7 +655,7 @@ function wantAudio() {
 function traceCol(t) {
   let x = -1;
   if (view == 0) { x = isqrt((t * WIDTH * WIDTH) / eTmax); }
-  if (view == 2) { x = (t * WIDTH) / barMs; }
+  if (view == 2) { x = (t * WIDTH) / nlMs; }
   if (x < 0) { return -1; }
   if (x >= WIDTH) { return -1; }
   return x / 2;
@@ -650,9 +689,7 @@ function endX() {
     return LEFT + isqrt((sMs * WIDTH * WIDTH) / eTmax);
   }
   if (view == 2) {
-    if (isBpm(gNow) == 0) { return -1; }
-    if (sMs >= barMs) { return -1; }
-    return LEFT + (sMs * WIDTH) / barMs;
+    return -1;   // v3.2: das MOD-Bild ist selbst die Notenlaenge
   }
   return -1;
 }
@@ -714,14 +751,15 @@ function topOf(v) {
 // ein 32 Pixel breiter Streifen: loeschen, Raster, Kurve
 function strip(r) {
   let top = topOf(view);
-  let x0 = LEFT + r * 32;
-  let w = 32;
+  // v3.3: 8 schmale Streifen (16 px) statt 4 breite, halbiert die Arbeit je Frame
+  let x0 = LEFT + r * 16;
+  let w = 16;
   if (x0 + w > 128) { w = 128 - x0; }
   if (r == 0) { korg.display.clearRect(0, top, x0 + w, 64 - top); }
   if (r > 0) { korg.display.clearRect(x0, top, w, 64 - top); }
 
-  let n = r * 16;
-  let nEnd = n + 16;
+  let n = r * 8;
+  let nEnd = n + 8;
   if (nEnd > 62) { nEnd = 62; }
 
   // waagerechte Referenz: Filter 0 dB, Modulation Mitte
@@ -744,11 +782,6 @@ function strip(r) {
       if (g == 1) { gx = LEFT + 70; }
       if (g == 2) { gx = LEFT + 111; }
     }
-    if (view == 2) {
-      if (isBpm(gNow) == 1) {
-        if (g >= 1) { gx = LEFT + (g * WIDTH) / 4; }
-      }
-    }
     if (gx >= x0) {
       if (gx < x0 + w) {
         let gy = top;
@@ -758,24 +791,60 @@ function strip(r) {
     g += 1;
   }
 
-  // v3: Filter: Spektrum des Parts als lockere Punkte
-  if (view == 1) {
-    if (specOk == 1) {
-      let k = r * 16;
-      while (k < r * 16 + 16) {
-        if (k < 62) {
-          let yt = F_BOTTOM - (spec[k] * (F_BOTTOM - F_TOP)) / 96;
-          let yy = F_BOTTOM;
-          while (yy >= yt) { korg.display.pixel(LEFT + k * 2 + 1, yy, 1); yy -= 3; }
+  // v3.2: MOD bei Tempo-Typen: 16tel-Raster ueber die Notenlaenge, Viertel dichter
+  if (view == 2) {
+    if (isBpm(gNow) == 1) {
+      let st16 = barMs / 16;
+      let sp = (st16 * WIDTH) / nlMs;   // Abstand zweier 16tel in Pixeln
+      let k = 1;
+      while (k <= 64) {
+        if ((k * st16) >= nlMs) { k = 999; }
+        if (k <= 64) {
+          let gx2 = LEFT + (k * st16 * WIDTH) / nlMs;
+          let d = 0;
+          if ((k % 4) == 0) { d = 3; }
+          if (d == 0) { if (sp >= 4) { d = 6; } }
+          if (d > 0) {
+            if (gx2 >= x0) {
+              if (gx2 < x0 + w) {
+                let gy2 = top;
+                while (gy2 <= 63) { korg.display.pixel(gx2, gy2, 1); gy2 += d; }
+              }
+            }
+          }
         }
         k += 1;
       }
     }
   }
 
-  // v3: Messpunkte in diesem Streifen sind weggewischt -> spaeter neu zeichnen
-  let kk = r * 16;
-  while (kk < r * 16 + 16) { if (kk < 62) { trDone[kk] = 0; } kk += 1; }
+  // v3: Filter: Spektrum des Parts als lockere Punkte
+  if (view == 1) {
+    if (specOk == 1) {
+      let k = r * 8;
+      while (k < r * 8 + 8) {
+        if (k < 62) {
+          let yt = F_BOTTOM - (spec[k] * (F_BOTTOM - F_TOP)) / 96;
+          // v3.1: nur die Oberkante als Punkt (spart Rechenzeit), im Bass zusaetzlich ein Punkt darunter
+          if (yt < F_BOTTOM) { korg.display.pixel(LEFT + k * 2 + 1, yt, 1); }
+          if (yt + 6 < F_BOTTOM) { korg.display.pixel(LEFT + k * 2 + 1, yt + 6, 1); }
+        }
+        k += 1;
+      }
+    }
+  }
+
+  // v3.3: Messpunkte dieses Streifens gleich mitzeichnen, damit sie beim Drehen nicht verschwinden
+  let kk = r * 8;
+  while (kk < r * 8 + 8) {
+    if (kk < 62) {
+      trDone[kk] = 0;
+      if (view != 1) {
+        if (tr[kk] >= 0) { dot(LEFT + kk * 2 + 1, tr[kk]); trDone[kk] = 1; }
+      }
+    }
+    kk += 1;
+  }
 
   // v3: Sample-Ende gestrichelt
   endLine(endX(), top, x0, w);
@@ -783,8 +852,8 @@ function strip(r) {
   // Filter: EG-Int gepunktet
   if (view == 1) {
     if (egOn == 1) {
-      let k = r * 8;
-      while (k < r * 8 + 8) {
+      let k = r * 4;
+      while (k < r * 4 + 4) {
         if (k < 31) { px(LEFT + k * 4, fes[k]); }
         k += 1;
       }
@@ -806,6 +875,73 @@ function strip(r) {
     prev = ys[n];
     n += 1;
   }
+  return 0;
+}
+
+// v3.5: Laufpunkt im MOD-Bild. Ein 5x5-Punkt plus Dreieck darueber auf der Kurve, der mit jeder Note des Parts
+// von links nach rechts laeuft. Beim Weiterruecken wird die Kurve darunter neu gezeichnet.
+function headErase() {
+  if (pdN < 0) { return 0; }
+  let x = LEFT + pdN * 2;
+  // Dreieck ueber dem Bild
+  korg.display.clearRect(x - 2, 19, 5, 3);
+  // 5x5-Punkt auf der Kurve, darunter die Kurve neu
+  let a = pdY - 2;
+  if (a < M_TOP) { a = M_TOP; }
+  let h = 5;
+  if (a + h > 64) { h = 64 - a; }
+  let x0 = x - 2;
+  if (x0 < 0) { x0 = 0; }
+  korg.display.clearRect(x0, a, 5, h);
+  let k = pdN - 1;
+  if (k < 0) { k = 0; }
+  while (k <= pdN + 1) {
+    if (k < 62) {
+      let xk = LEFT + k * 2;
+      let pv = ys[0];
+      if (k > 0) { pv = ys[k - 1]; }
+      vline(xk, pv, ys[k]);
+      px(xk + 1, ys[k]);
+    }
+    k += 1;
+  }
+  if (YC >= a) {
+    if (YC < a + h) {
+      let xx = x - 2;
+      while (xx <= x + 2) {
+        if (((xx - LEFT) % 4) == 0) { px(xx, YC); }
+        xx += 1;
+      }
+    }
+  }
+  pdN = -1;
+  return 0;
+}
+
+function headDraw() {
+  if (view != 2) { return 0; }
+  if (mRun == 0) { headErase(); return 0; }
+  let el = korg.millis() - mT0;
+  if (el >= nlMs) { headErase(); mRun = 0; return 0; }
+  let n = (el * 62) / nlMs;
+  if (n > 61) { n = 61; }
+  if (n == pdN) { return 0; }
+  headErase();
+  let x = LEFT + n * 2;
+  let y = ys[n];
+  let a = y - 2;
+  if (a < M_TOP) { a = M_TOP; }
+  let h = 5;
+  if (a + h > 64) { h = 64 - a; }
+  let x0 = x - 2;
+  if (x0 < 0) { x0 = 0; }
+  korg.display.rect(x0, a, 5, h);
+  // Dreieck ueber dem Bild, zeigt nach unten auf die Stelle
+  korg.display.rect(x - 2, 19, 5, 1);
+  korg.display.rect(x - 1, 20, 3, 1);
+  korg.display.rect(x, 21, 1, 1);
+  pdN = n;
+  pdY = y;
   return 0;
 }
 
@@ -836,10 +972,10 @@ function step() {
     phase = 8;
     return 0;
   }
-  if (ph <= 11) {
+  if (ph <= 15) {
     strip(ph - 8);
     phase = ph + 1;
-    if (ph == 11) {
+    if (ph == 15) {
       if (view != 1) { return 1; }
     }
     return 0;
@@ -976,17 +1112,31 @@ function listen() {
     clearTrace();
     tracing = 0;
   }
+  // v3.1: Rechenzeit sparen. Im Filterbild das Spektrum nur jeden 6. Frame und nur, wenn gerade
+  // nichts gezeichnet wird; sonst nie im selben Frame wie Rechnen/Zeichnen.
+  if (view == 1) {
+    if (phase >= 0) { return 0; }
+    if ((fcount % 6) != 0) { korg.audio.capture(capSrc); return 0; }
+  }
+  // (AMP/MOD messen jeden Frame weiter, sonst fehlt genau der Anschlag)
   specOk = 0;
-  if (korg.audio.spectrum(spec, 62, 0) != 0) { return 0; }
-  specOk = 1;
+  // v3.3: fuer die Punkte reichen 8 Baender (je das lauteste von 16), das spart viel Rechenzeit
+  let nb = 8;
+  if (view == 1) { nb = 62; }
+  if (korg.audio.spectrum(spec, nb, 0) != 0) { return 0; }
+  if (view == 1) { specOk = 1; }
   if (tracing == 1) {
     let m = 0;
     let i = 0;
-    while (i < 62) { if (spec[i] > m) { m = spec[i]; } i += 1; }
+    while (i < nb) { if (spec[i] > m) { m = spec[i]; } i += 1; }
     if (m > 96) { m = 96; }
+    // v3.2: relativ zur lautesten Stelle dieser Note, linear wie die Kurve (lautester Moment = ganz oben)
+    if (m > dbMax) { dbMax = m; }
+    let idx = 96 - (dbMax - m);
+    if (idx < 0) { idx = 0; }
     let n = traceCol(korg.millis() - t0);
     if (n < 0) { tracing = 0; }
-    if (n >= 0) { if (tr[n] < 0) { tr[n] = traceY(DB2LIN[m]); } }
+    if (n >= 0) { if (tr[n] < 0) { tr[n] = traceY(DB2LIN[idx]); } }
   }
   if (phase < 0) {
     if (view == 1) {
@@ -995,7 +1145,7 @@ function listen() {
       let j = 0;
       while (j < 62) {
         if (tr[j] >= 0) {
-          if (trDone[j] == 0) { px(LEFT + j * 2 + 1, tr[j]); trDone[j] = 1; }
+          if (trDone[j] == 0) { dot(LEFT + j * 2 + 1, tr[j]); trDone[j] = 1; }
         }
         j += 1;
       }
@@ -1007,6 +1157,20 @@ function listen() {
 // v3: neue Note des gewaehlten Parts -> neue Messung
 korg.onEvent("step", (st) => {
   if (showing == 0) { return; }
+  // v3.5: Notenanfang fuer den Laufpunkt im MOD-Bild
+  if (view == 2) {
+    let mp = korg.read.part();
+    if (mp >= 0) {
+      if (mp <= 15) {
+        let ms = korg.read.step(mp);
+        if (ms >= 0) {
+          if (korg.seq.getOn(mp, ms) == 1) {
+            if (korg.seq.getVelocity(mp, ms) > 1) { mT0 = korg.millis(); mRun = 1; }
+          }
+        }
+      }
+    }
+  }
   if (wantAudio() == 0) { return; }
   if (view == 1) { return; }
   let p = korg.read.part();
@@ -1016,15 +1180,26 @@ korg.onEvent("step", (st) => {
   if (s < 0) { return; }
   if (korg.seq.getOn(p, s) == 1) {
     if (korg.seq.getVelocity(p, s) > 1) {
+      // v3.2: alte Punkte einzeln loeschen statt das ganze Bild neu zu zeichnen (sonst fehlt der Anschlag)
+      let j = 0;
+      while (j < 62) {
+        if (trDone[j] == 1) {
+          undot(LEFT + j * 2 + 1, tr[j]);
+          if (phase < 0) { px(LEFT + j * 2 + 1, ys[j]); }   // Kurvenpunkt an dieser Stelle zurück
+        }
+        j += 1;
+      }
       t0 = korg.millis();
       tracing = 1;
+      dbMax = 0;
       clearTrace();
-      if (phase < 0) { phase = 8; }   // alte Punkte wegwischen: Streifen neu
     }
   }
 });
 
 korg.onEvent("frame", () => {
+  fcount += 1;
+  stepRan = 0;
   if (showing == 1) {
     if (owned == 0) {
       // Display noch nicht bekommen: jeden Frame neu versuchen, dann ganz neu zeichnen
@@ -1034,7 +1209,9 @@ korg.onEvent("frame", () => {
     if (phase < 0) {
       if (dirty == 1) { start(); }
     }
+    if (phase >= 0) { pdN = -1; }   // Bild wird neu gezeichnet, alter Laufpunkt ist weg
     if (phase >= 1) {
+      stepRan = 1;
       if (step() == 1) {
         debugLine();
         phase = -1;
@@ -1043,6 +1220,7 @@ korg.onEvent("frame", () => {
     }
     // v3: echten Ton abhoeren und mitschreiben
     if (owned == 1) { listen(); }
+    if (owned == 1) { if (phase < 0) { headDraw(); } }
     if (korg.millis() > until) {
       if (capSrc != 0) { korg.audio.capture(0); capSrc = 0; }
       tracing = 0;

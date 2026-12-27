@@ -1,4 +1,4 @@
-// BASS FOLLOW LEGACY v2.0 by lucasE91
+// BASS FOLLOW LEGACY v2.6 by lucasE91
 //
 // Bass Follow for BLECHTRIBE 1.4.x, which has no CUT / CUT BY in the Part menu. The plugin brings its own cut groups and cuts the bass with ghost notes.
 //
@@ -14,7 +14,7 @@
 //
 // BASS FOLLOW ON: the whole plugin. Off removes the ghost notes and restores all bass notes. Turn it off before WRITE, or the changes are saved.
 //
-// KICK MUTES BASS: muting the kick also mutes its bass after its next note. Hold SHIFT while muting or unmuting the kick to switch the kick only.
+// KICK MUTES BASS: 1 = muting the kick also mutes its bass after its next note, unmuting brings it back. 0 = kick and bass on their own.
 //
 // With BLECHTRIBE 1.5 use Bass Follow instead.
 
@@ -73,6 +73,8 @@ let link = 1;                 // Kick muten nimmt die Bässe mit, nach ihrem nä
 let menuLink = -1;
 const linkPending = new Array(16);  // Bass wartet auf seinen nächsten Ton, dann stumm
 const linkMuted = new Array(16);    // Bass wurde vom Plugin stummgeschaltet
+let ledRefresh = 0;            // v2.4: nach eigenem Mute die Firmware alle LEDs neu senden lassen (Pads im PART MUTE)
+const ownBass = new Array(16);  // v2.3: 1/2 = das Plugin hat diesen Bass gerade selbst an/aus geschaltet
 let menuFollow = -1;
 let menuOn = -1;
 let started = 0;
@@ -498,7 +500,7 @@ korg.onEvent("menu", (id, value) => {
       let q = 0;
       while (q < PARTS) {
         linkPending[q] = 0;
-        if (linkMuted[q] == 1) { korg.mute(q, 0); linkMuted[q] = 0; }
+        if (linkMuted[q] == 1) { ownBass[q] = 1; korg.mute(q, 0); ledRefresh = 2; linkMuted[q] = 0; }
         q += 1;
       }
     }
@@ -545,41 +547,59 @@ korg.onEvent("close", () => {
   closeEditor();
 });
 
+// LINK MUTE anwenden: Kick (part) ist jetzt "muted" -> Bässe dieser Gruppe mitnehmen bzw. zurückholen
+function applyLink(part, muted) {
+  let q = 0;
+  while (q < PARTS) {
+    let dir = 0;               // nur von der Kick zum Bass, nicht zurück:
+    if (cutG[q] == 0) { dir = 1; }   // schneiden sich beide, nimmt die niedrigere CUT-Gruppe mit
+    if (cutG[part] < cutG[q]) { dir = 1; }
+    if (q == part) { dir = 0; }
+    if (dir == 1) {
+      if (byG[q] == cutG[part]) {
+        if (muted == 1) {
+          if (korg.parts[q].muted == 0) { linkPending[q] = 1; }
+        } else {
+          linkPending[q] = 0;
+          if (linkMuted[q] == 1) { ownBass[q] = 1; korg.mute(q, 0); ledRefresh = 2; linkMuted[q] = 0; }
+        }
+      }
+    }
+    q += 1;
+  }
+  return 0;
+}
+
+// Kick (CUT) muten nimmt ihre Bässe (CUT BY) mit, wenn KICK MUTES BASS an ist.
 korg.onEvent("mute", (part, muted) => {
   // gemuteter Schneider schneidet nicht mehr: sofort Gruppen neu, dann abgleichen
   phase = 16;
   syncS = 0;
-  // LINK MUTE: Kick (CUT) gemutet -> ihre Bässe (CUT BY) verstummen nach ihrem nächsten eigenen Ton,
-  // der dann lang nachbrummt. Kick wieder an -> diese Bässe wieder an. Bass muten ändert an der Kick nichts.
-  if (link == 1) {
-    if (cutG[part] > 0) {
-      let q = 0;
-      while (q < PARTS) {
-        let dir = 0;               // nur von der Kick zum Bass, nicht zurück:
-        if (cutG[q] == 0) { dir = 1; }   // schneiden sich beide, nimmt die niedrigere CUT-Gruppe mit
-        if (cutG[part] < cutG[q]) { dir = 1; }
-        if (q == part) { dir = 0; }
-        if (dir == 1) {
-          if (byG[q] == cutG[part]) {
-            if (shift == 1) {
-              // SHIFT gehalten: nur die Kick, der Bass bleibt, wie er gerade ist
-              linkPending[q] = 0;
-              linkMuted[q] = 0;
-            } else {
-              if (muted == 1) {
-                if (korg.parts[q].muted == 0) { linkPending[q] = 1; }
-              } else {
-                linkPending[q] = 0;
-                if (linkMuted[q] == 1) { korg.mute(q, 0); linkMuted[q] = 0; }
-              }
-            }
-          }
-        }
-        q += 1;
-      }
-    }
+  if (link == 0) { return; }
+  // Bass selbst von Hand gemutet oder entmutet -> das Plugin vergisst, dass es ihn mitgenommen hatte
+  if (ownBass[part] == muted + 1) {
+    ownBass[part] = 0;
+  } else {
+    ownBass[part] = 0;
+    linkMuted[part] = 0;
+    linkPending[part] = 0;
   }
+  if (cutG[part] == 0) { return; }
+  // Kick gemutet oder entmutet: ihre Bässe gehen mit (Menü KICK MUTES BASS)
+  applyLink(part, muted);
 });
+
+// Bässe dieser Kick-Gruppe nicht mehr als "mitgenommen" führen (sie bleiben, wie sie sind)
+function forgetLink(part) {
+  let q = 0;
+  while (q < PARTS) {
+    if (q != part) {
+      if (byG[q] == cutG[part]) { linkMuted[q] = 0; linkPending[q] = 0; }
+    }
+    q += 1;
+  }
+  return 0;
+}
 
 // LINK MUTE: nach jedem Step prüfen, ob ein wartender Bass gerade einen eigenen Ton gespielt hat
 korg.onEvent("step", (st) => {
@@ -590,7 +610,7 @@ korg.onEvent("step", (st) => {
       if (s >= 0) {
         if (korg.seq.getOn(q, s) == 1) {
           if (korg.seq.getVelocity(q, s) > 1) {
-            korg.mute(q, 1);       // der Ton ist schon angeschlagen und klingt weiter
+            ownBass[q] = 2; korg.mute(q, 1); ledRefresh = 2;       // der Ton ist schon angeschlagen und klingt weiter
             linkMuted[q] = 1;
             linkPending[q] = 0;
           }
@@ -609,6 +629,10 @@ korg.onEvent("patternChange", (index) => {
 
 korg.onEvent("frame", () => {
   if (started == 0) { return; }
+  if (ledRefresh > 0) {
+    ledRefresh -= 1;
+    if (ledRefresh == 0) { korg.ledHold(1); korg.ledHold(0); }
+  }
   if (pendingOpen > 0) {
     pendingOpen -= 1;
     openEditor(0);
